@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Epic Gift</title>
+  <title>Epic Gift — Crash</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -11,15 +11,15 @@
       --surface: #18191c;
       --surface-2: #222428;
       --surface-3: #2b2e33;
-      --border: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.08);
       --text: #ffffff;
       --muted: #8e929b;
       --blue: #1a94ff;
-      --blue-dark: #1277d6;
       --green: #22c55e;
       --red: #ef4444;
       --purple: #8b5cf6;
       --ton: #29b6f6;
+      --gold: #f59e0b;
     }
 
     * {
@@ -37,11 +37,10 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding-bottom: 74px;
+      padding-bottom: 72px;
       overflow-x: hidden;
     }
 
-    /* Top Header */
     .header {
       display: flex;
       align-items: center;
@@ -65,8 +64,7 @@
       align-items: center;
       justify-content: center;
       color: var(--muted);
-      font-size: 15px;
-      cursor: pointer;
+      font-size: 14px;
     }
 
     .live-dot {
@@ -87,7 +85,7 @@
       padding: 5px 6px 5px 12px;
     }
 
-    .ton-icon {
+    .ton-badge {
       width: 18px;
       height: 18px;
       border-radius: 50%;
@@ -104,7 +102,6 @@
     .balance-text {
       font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.2px;
     }
 
     .plus-btn {
@@ -113,21 +110,19 @@
       border-radius: 50%;
       background: var(--surface-3);
       border: none;
-      color: var(--text);
+      color: #fff;
       font-size: 17px;
-      font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
 
-    /* Pages */
     .page {
       display: none;
       flex-direction: column;
       padding: 0 14px;
-      gap: 12px;
+      gap: 11px;
       flex: 1;
     }
 
@@ -135,18 +130,20 @@
       display: flex;
     }
 
-    /* Stage */
+    /* Flight Stage */
     .stage {
       position: relative;
-      height: 215px;
+      height: 235px;
+      background: radial-gradient(circle at 20% 85%, rgba(41, 182, 246, 0.08), transparent 60%), var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
     }
 
-    canvas#fxCanvas {
+    canvas#flightCanvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -154,11 +151,11 @@
       pointer-events: none;
     }
 
-    /* Countdown Ring */
     .countdown-wrap {
       position: relative;
-      width: 112px;
-      height: 112px;
+      z-index: 3;
+      width: 110px;
+      height: 110px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -187,53 +184,90 @@
     }
 
     .countdown-num {
-      font-size: 38px;
+      font-size: 36px;
       font-weight: 800;
-      color: #6b7280;
+      color: #9ca3af;
     }
 
-    /* Rocket / Gift Flying Entity */
-    .rocket-entity {
-      position: relative;
-      z-index: 3;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.08s linear;
+    .hud-overlay {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 4;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
     }
 
-    .rocket-emoji {
-      font-size: 64px;
-      filter: drop-shadow(0 0 22px rgba(41, 182, 246, 0.45));
-      animation: floatShip 0.6s ease-in-out infinite alternate;
-    }
-
-    @keyframes floatShip {
-      from { transform: translateY(-3px) rotate(-3deg); }
-      to { transform: translateY(3px) rotate(3deg); }
-    }
-
-    /* Big Crash / Win Multiplier Text */
-    .big-result {
-      display: none;
-      font-size: 46px;
-      font-weight: 800;
+    .live-mult {
+      font-size: 34px;
+      font-weight: 900;
       letter-spacing: -0.5px;
-      z-index: 3;
+      color: #fff;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
     }
 
-    .big-result.red { color: var(--red); }
-    .big-result.green { color: var(--green); }
+    .live-mult.crashed {
+      color: var(--red);
+    }
 
-    /* History Pills Row */
+    .live-mult.tier-nft {
+      color: #fbbf24;
+    }
+
+    .nft-tier-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(24, 25, 28, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 14px;
+      padding: 6px 10px;
+      backdrop-filter: blur(6px);
+    }
+
+    .nft-tier-emoji {
+      font-size: 24px;
+    }
+
+    .nft-tier-meta {
+      text-align: right;
+    }
+
+    .nft-tier-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .nft-tier-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ton);
+    }
+
+    .rocket-mover {
+      position: absolute;
+      z-index: 5;
+      font-size: 46px;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 0 16px rgba(41, 182, 246, 0.55));
+      display: none;
+    }
+
+    .rocket-mover.exploded {
+      filter: drop-shadow(0 0 22px rgba(239, 68, 68, 0.9));
+    }
+
+    /* History Row */
     .history-row {
       display: flex;
       align-items: center;
       gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
-      padding: 2px 0;
     }
 
     .history-row::-webkit-scrollbar { display: none; }
@@ -245,14 +279,13 @@
       font-weight: 700;
       background: var(--surface);
       border: 1.5px solid var(--border);
-      color: #d1d5db;
+      color: #e5e7eb;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
     .h-pill.bet-tag {
       border-color: var(--blue);
-      color: #fff;
     }
 
     .h-pill.live-tag {
@@ -261,12 +294,15 @@
       color: #051b0d;
     }
 
-    .h-pill.red-border {
-      border-color: rgba(239, 68, 68, 0.7);
+    .h-pill.crash-tag {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: var(--red);
+      color: #fca5a5;
     }
 
-    .h-pill.green-border {
-      border-color: rgba(34, 197, 94, 0.7);
+    .h-pill.nft-tag {
+      border-color: var(--gold);
+      color: #fde68a;
     }
 
     /* Main Action Button */
@@ -278,10 +314,7 @@
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease;
     }
-
-    .main-btn:active { transform: scale(0.985); }
 
     .main-btn.place {
       background: var(--blue);
@@ -305,7 +338,7 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 10px;
-      min-height: 215px;
+      min-height: 190px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -319,7 +352,7 @@
       justify-content: center;
       gap: 6px;
       color: var(--muted);
-      padding: 28px 0;
+      padding: 24px 0;
     }
 
     .empty-icon {
@@ -331,7 +364,6 @@
       align-items: center;
       justify-content: center;
       font-size: 20px;
-      margin-bottom: 4px;
     }
 
     .player-row {
@@ -353,11 +385,11 @@
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: #2d3748;
+      background: #1e3a8a;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
       color: #fff;
     }
@@ -368,10 +400,10 @@
       margin-bottom: 2px;
     }
 
-    .p-bet-info {
+    .p-sub {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       font-size: 12px;
       color: var(--muted);
       font-weight: 600;
@@ -386,34 +418,17 @@
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-
-    .p-win-val {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 13px;
       font-weight: 700;
+      font-size: 13px;
     }
 
-    .p-gift-box {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--surface-3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-    }
-
-    /* Bottom Navigation */
+    /* Bottom Nav */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 66px;
+      height: 64px;
       background: #141518;
       border-top: 1px solid var(--border);
       display: grid;
@@ -433,15 +448,10 @@
       cursor: pointer;
     }
 
-    .nav-item .nav-ico {
-      font-size: 18px;
-    }
+    .nav-item .nav-ico { font-size: 18px; }
+    .nav-item.active { color: #fff; }
 
-    .nav-item.active {
-      color: #fff;
-    }
-
-    /* Bottom Sheet Modals */
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -452,9 +462,7 @@
       z-index: 50;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .sheet {
       width: 100%;
@@ -464,12 +472,6 @@
       border-top-right-radius: 22px;
       padding: 18px 16px 24px;
       border-top: 1px solid var(--border);
-      animation: slideUp 0.2s ease-out;
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
     }
 
     .sheet-head {
@@ -479,10 +481,7 @@
       margin-bottom: 14px;
     }
 
-    .sheet-title {
-      font-size: 17px;
-      font-weight: 700;
-    }
+    .sheet-title { font-size: 17px; font-weight: 700; }
 
     .close-btn {
       width: 30px;
@@ -493,31 +492,6 @@
       color: var(--muted);
       font-size: 16px;
       cursor: pointer;
-    }
-
-    /* Segmented Tabs (Gifts | TON) */
-    .seg-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--surface-2);
-      border-radius: 12px;
-      padding: 3px;
-      margin-bottom: 12px;
-    }
-
-    .seg-tab {
-      padding: 9px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 700;
-      border-radius: 10px;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .seg-tab.active {
-      background: var(--purple);
-      color: #fff;
     }
 
     .bet-box-card {
@@ -536,21 +510,6 @@
       justify-content: space-between;
       font-size: 13px;
       color: var(--muted);
-    }
-
-    .avail-val {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: #fff;
-      font-weight: 700;
-      font-size: 15px;
-    }
-
-    .input-label {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
     }
 
     .amount-field {
@@ -590,116 +549,6 @@
       cursor: pointer;
     }
 
-    .auto-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .toggle {
-      width: 42px;
-      height: 24px;
-      background: var(--surface-3);
-      border-radius: 999px;
-      position: relative;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .toggle.on { background: var(--blue); }
-
-    .toggle::after {
-      content: "";
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #fff;
-      transition: transform 0.2s;
-    }
-
-    .toggle.on::after { transform: translateX(18px); }
-
-    /* Reward Modal */
-    .reward-body {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 10px;
-    }
-
-    .reward-img-box {
-      width: 132px;
-      height: 132px;
-      border-radius: 20px;
-      background: radial-gradient(circle, #2e323b 0%, #1c1e24 100%);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 66px;
-      margin: 4px 0;
-    }
-
-    .reward-name {
-      font-size: 20px;
-      font-weight: 800;
-    }
-
-    .random-badge {
-      background: var(--blue);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 8px;
-    }
-
-    .reward-price {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 17px;
-      font-weight: 800;
-      margin: 2px 0 6px;
-    }
-
-    .reward-actions-row {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 2px;
-    }
-
-    .btn-sell {
-      height: 46px;
-      border-radius: 13px;
-      border: none;
-      background: var(--green);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-keep {
-      height: 46px;
-      border-radius: 13px;
-      border: none;
-      background: var(--surface-3);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Backpack & Secondary Pages */
     .section-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -721,95 +570,97 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Bar -->
   <div class="header">
     <div class="header-left">
       <div class="icon-pill"><div class="live-dot"></div></div>
-      <div class="icon-pill" onclick="toggleSound()">⚙️</div>
+      <div class="icon-pill">🚀</div>
     </div>
     <div class="balance-pill">
-      <div class="ton-icon">💎</div>
-      <div class="balance-text" id="balanceDisplay">0.000</div>
-      <button class="plus-btn" onclick="openDepositHint()">+</button>
+      <span class="ton-badge">💎</span>
+      <span class="balance-text" id="balanceDisplay">0.000</span>
+      <button class="plus-btn" onclick="closeAppToBot()">+</button>
     </div>
   </div>
 
-  <!-- HOME PAGE (CRASH GAME) -->
+  <!-- HOME -->
   <div class="page active" id="page-home">
-    <div class="stage">
-      <canvas id="fxCanvas"></canvas>
+    <div class="stage" id="stageBox">
+      <canvas id="flightCanvas"></canvas>
 
-      <!-- Countdown Circle -->
+      <div class="hud-overlay">
+        <div class="live-mult" id="liveMult">1.00x</div>
+        <div class="nft-tier-banner" id="nftBanner">
+          <div class="nft-tier-emoji" id="nftBannerEmoji">🎁</div>
+          <div class="nft-tier-meta">
+            <div class="nft-tier-name" id="nftBannerName">TG Gift</div>
+            <div class="nft-tier-val" id="nftBannerPrice">5.00 TON</div>
+          </div>
+        </div>
+      </div>
+
       <div class="countdown-wrap" id="countdownBox">
-        <svg width="112" height="112">
-          <circle class="ring-bg" cx="56" cy="56" r="48"></circle>
-          <circle class="ring-fg" id="ringFg" cx="56" cy="56" r="48"></circle>
+        <svg width="110" height="110">
+          <circle class="ring-bg" cx="55" cy="55" r="48"></circle>
+          <circle class="ring-fg" id="ringFg" cx="55" cy="55" r="48"></circle>
         </svg>
         <div class="countdown-num" id="countdownNum">5</div>
       </div>
 
-      <!-- Flying Rocket -->
-      <div class="rocket-entity" id="rocketBox">
-        <div class="rocket-emoji" id="rocketEmoji">🚀</div>
-      </div>
-
-      <!-- Crash / Cashout Big Multiplier -->
-      <div class="big-result" id="bigResult">1.04x</div>
+      <div class="rocket-mover" id="rocketMover">🚀</div>
     </div>
 
-    <!-- Multiplier Pills -->
     <div class="history-row" id="historyRow"></div>
 
-    <!-- Primary Action Button -->
     <button class="main-btn place" id="mainBtn" onclick="onMainBtnClick()">Place bet</button>
 
-    <!-- Live Players List -->
     <div class="players-card" id="playersCard"></div>
   </div>
 
-  <!-- BACKPACK PAGE -->
+  <!-- BACKPACK -->
   <div class="page" id="page-backpack">
     <div class="section-card">
-      <h3 style="margin-bottom: 10px;">🎒 My Gifts Backpack</h3>
+      <h3 style="margin-bottom: 10px;">🎒 Unlocked TG NFT Gifts (5+ TON)</h3>
       <div class="gift-grid" id="backpackGrid"></div>
     </div>
   </div>
 
-  <!-- INVITE PAGE -->
+  <!-- INVITE -->
   <div class="page" id="page-invite">
     <div class="section-card" style="text-align:center; padding: 24px 16px;">
-      <div style="font-size: 42px; margin-bottom: 8px;">👥</div>
-      <h3>Invite Friends & Earn TON</h3>
+      <div style="font-size: 40px; margin-bottom: 8px;">👥</div>
+      <h3>Invite Friends</h3>
       <p style="color: var(--muted); font-size: 13px; margin: 8px 0 14px;">
-        Earn 0.05 TON for every friend who joins Epic Gift using your bot referral link.
+        Share your personal invite link from the bot to earn TON bonuses.
       </p>
-      <button class="main-btn place" onclick="shareInvite()">Share Invite Link</button>
+      <button class="main-btn place" onclick="closeAppToBot()">Open Invite in Bot</button>
     </div>
   </div>
 
-  <!-- LEADERBOARD PAGE -->
+  <!-- LEADERBOARD -->
   <div class="page" id="page-leaderboard">
-    <div class="section-card">
-      <h3 style="margin-bottom: 10px;">🏆 Top Crash Winners</h3>
-      <div id="leaderList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    <div class="section-card" id="leaderCard">
+      <h3 style="margin-bottom: 10px;">🏆 Active Session Player</h3>
+      <div id="leaderContent"></div>
     </div>
   </div>
 
-  <!-- EARN PAGE -->
+  <!-- EARN -->
   <div class="page" id="page-earn">
     <div class="section-card">
-      <h3 style="margin-bottom: 8px;">⚡ Daily Tasks</h3>
-      <p style="color: var(--muted); font-size: 13px;">Play 5 rounds of Crash to unlock random Telegram Gift drops!</p>
+      <h3 style="margin-bottom: 8px;">💎 TON & NFT Tiers</h3>
+      <p style="color: var(--muted); font-size: 13px; line-height: 1.6;">
+        • Below <b>5.00x</b>: Pure TON multiplier.<br />
+        • <b>5.00x+</b>: Telegram NFT Gift tiers scale up to <b>500x+</b>.
+      </p>
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
   <div class="bottom-nav">
     <div class="nav-item" onclick="switchTab('backpack', this)">
       <div class="nav-ico">🎒</div>
@@ -833,143 +684,107 @@
     </div>
   </div>
 
-  <!-- PLACE BET MODAL -->
+  <!-- BET MODAL -->
   <div class="modal-backdrop" id="betModal">
     <div class="sheet">
       <div class="sheet-head">
-        <div class="sheet-title">Place bet</div>
+        <div class="sheet-title">Place TON Bet</div>
         <button class="close-btn" onclick="closeModal('betModal')">✕</button>
       </div>
 
-      <div class="seg-tabs">
-        <div class="seg-tab" id="tabGifts" onclick="selectBetMode('gifts')">Gifts</div>
-        <div class="seg-tab active" id="tabTon" onclick="selectBetMode('ton')">TON</div>
-      </div>
-
-      <div id="tonModePanel">
-        <div class="bet-box-card">
-          <div class="avail-row">
-            <span>Available balance</span>
-            <div class="avail-val">
-              <span id="modalBalance">0.000</span>
-              <span class="ton-icon">💎</span>
-            </div>
-          </div>
-
-          <div>
-            <div class="input-label">Bet amount</div>
-            <div class="amount-field">
-              <input type="number" id="betAmountInput" step="0.1" min="0.1" value="1" oninput="updatePlaceBetLabel()" />
-              <span class="ton-icon">💎</span>
-            </div>
-          </div>
-
-          <div class="quick-row">
-            <button class="q-chip" onclick="setQuickBet(0.5)">0.5</button>
-            <button class="q-chip" onclick="setQuickBet(1)">1.0</button>
-            <button class="q-chip" onclick="setQuickBet(5)">5.0</button>
-            <button class="q-chip" onclick="setQuickBet(10)">10</button>
-          </div>
-
-          <div class="auto-row">
-            <span>Auto cashout</span>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <input type="number" id="autoCashInput" value="2.00" step="0.1" min="1.1"
-                style="width:64px; background:#141518; border:1px solid var(--border); border-radius:8px; color:#fff; padding:4px 6px; text-align:center; font-weight:700; display:none;" />
-              <div class="toggle" id="autoToggle" onclick="toggleAutoCash()"></div>
-            </div>
-          </div>
+      <div class="bet-box-card">
+        <div class="avail-row">
+          <span>Available balance</span>
+          <b id="modalBalance">0.000 TON</b>
         </div>
 
-        <button class="main-btn place" id="confirmBetBtn" onclick="confirmPlaceBet()">
-          Place 1.00 TON Bet
-        </button>
-      </div>
-
-      <div id="giftsModePanel" style="display:none;">
-        <div class="bet-box-card" id="modalGiftList"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ROCKET REWARD MODAL -->
-  <div class="modal-backdrop" id="rewardModal">
-    <div class="sheet">
-      <div class="sheet-head">
-        <div class="sheet-title">Rocket Reward!</div>
-        <button class="close-btn" onclick="keepReward()">✕</button>
-      </div>
-
-      <div class="reward-body">
-        <div class="reward-img-box" id="rewardEmoji">🖋️</div>
-        <div class="reward-name" id="rewardName">Fine Pen</div>
-        <div class="random-badge">Random</div>
-        <div class="reward-price">
-          <span id="rewardValue">13.60</span>
-          <span class="ton-icon">💎</span>
+        <div class="amount-field">
+          <input type="number" id="betAmountInput" step="0.1" min="0.1" value="0.5" oninput="updateBetLabel()" />
+          <span class="ton-badge">💎</span>
         </div>
 
-        <button class="main-btn place" onclick="rebetWithReward()">🚀 Place bet in rocket</button>
-        <div class="reward-actions-row">
-          <button class="btn-sell" onclick="sellReward()">$ Sell</button>
-          <button class="btn-keep" onclick="keepReward()">Keep</button>
+        <div class="quick-row">
+          <button class="q-chip" onclick="setQuickBet(0.1)">0.1</button>
+          <button class="q-chip" onclick="setQuickBet(0.5)">0.5</button>
+          <button class="q-chip" onclick="setQuickBet(1.0)">1.0</button>
+          <button class="q-chip" onclick="setQuickBet(2.5)">2.5</button>
         </div>
       </div>
+
+      <button class="main-btn place" id="confirmBetBtn" onclick="confirmPlaceBet()">
+        Place 0.50 TON Bet
+      </button>
     </div>
   </div>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    let playerName = "You";
-    let userId = "";
+    const urlParams = new URLSearchParams(window.location.search);
+
+    let playerName = "Player";
+    let uidParam = urlParams.get("uid") || "";
 
     if (tg) {
       tg.ready();
       tg.expand();
       const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if (u) {
-        playerName = u.first_name || "You";
-        userId = u.id;
+      if (u && (u.first_name || u.username)) {
+        playerName = u.first_name || u.username;
+      } else if (uidParam) {
+        playerName = `ID ${uidParam}`;
       }
+    } else if (uidParam) {
+      playerName = `ID ${uidParam}`;
     }
 
-    const urlParams = new URLSearchParams(window.location.search);
-    let balance = urlParams.has("bal") ? parseFloat(urlParams.get("bal")) : 10.0;
+    let balance = urlParams.has("bal") ? parseFloat(urlParams.get("bal")) : 0.0;
     if (isNaN(balance)) balance = 0.0;
 
-    const GIFTS_CATALOG = [
-      { name: "Fine Pen", emoji: "🖋️" },
-      { name: "Plush Pepe", emoji: "🐸" },
-      { name: "Magic Potion", emoji: "🧪" },
-      { name: "Durov's Cap", emoji: "🧢" },
-      { name: "Star Rocket", emoji: "🚀" },
-      { name: "Golden Gift", emoji: "🎁" }
+    // Telegram NFT Gift tiers starting strictly at 5.00x and scaling up
+    const NFT_TIERS = [
+      { minMult: 5.0, name: "Desk Calendar", emoji: "📅", baseTon: 5.0 },
+      { minMult: 15.0, name: "Magic Potion", emoji: "🧪", baseTon: 15.0 },
+      { minMult: 50.0, name: "Plush Pepe", emoji: "🐸", baseTon: 50.0 },
+      { minMult: 150.0, name: "Durov's Cap", emoji: "🧢", baseTon: 150.0 },
+      { minMult: 400.0, name: "Astral Shard", emoji: "💎", baseTon: 400.0 }
     ];
 
-    let backpack = [];
-    let currentReward = null;
+    function getNftGiftForMultiplier(mult) {
+      if (mult < 5.0) return null;
+      let chosen = NFT_TIERS[0];
+      for (const t of NFT_TIERS) {
+        if (mult >= t.minMult) chosen = t;
+      }
+      return {
+        name: chosen.name,
+        emoji: chosen.emoji,
+        price: Number((mult * 0.25).toFixed(2))
+      };
+    }
 
-    // Game State
     let phase = "COUNTDOWN"; // COUNTDOWN | FLYING | CRASHED
-    let countdownVal = 5;
     let multiplier = 1.0;
-    let crashAt = 2.0;
+    let crashAt = 1.5;
     let myBet = 0;
     let myCashedOut = false;
-    let autoCashEnabled = false;
-    let history = [1.04, 1.01, 1.18, 1.03, 1.42, 2.94];
-    let roundPlayers = [];
-    let phaseTimer = null;
+    let history = [1.82, 1.12, 6.45, 1.04, 2.30];
+    let participants = []; // Only real participants who bet
+    let unlockedGifts = [];
+    let loopTimer = null;
+    let trailPoints = [];
 
-    const BOT_PLAYERS = [
-      { name: "همام", bet: 3.5, target: 2.02, gift: "🍜" },
-      { name: "أبو كرار", bet: 19.0, target: 2.14, gift: "✈️" },
-      { name: "Regret", bet: 8.0, target: 1.65, gift: "🧢" }
-    ];
+    const canvas = document.getElementById("flightCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      const stage = document.getElementById("stageBox");
+      canvas.width = stage.clientWidth;
+      canvas.height = stage.clientHeight;
+    }
 
     function syncBalanceUI() {
       document.getElementById("balanceDisplay").textContent = balance.toFixed(3);
-      document.getElementById("modalBalance").textContent = balance.toFixed(3);
+      document.getElementById("modalBalance").textContent = `${balance.toFixed(4)} TON`;
     }
 
     function renderHistory() {
@@ -978,49 +793,46 @@
         ? `<div class="h-pill live-tag">${multiplier.toFixed(2)}x</div>`
         : `<div class="h-pill bet-tag">BET</div>`;
 
-      const pastPills = history.slice(0, 7).map(v => {
-        const cls = v < 1.5 ? "red-border" : "green-border";
-        return `<div class="h-pill ${cls}">${v.toFixed(2)}x</div>`;
+      const items = history.slice(0, 8).map(v => {
+        if (v >= 5.0) return `<div class="h-pill nft-tag">🎁 ${v.toFixed(2)}x</div>`;
+        if (v < 1.35) return `<div class="h-pill crash-tag">${v.toFixed(2)}x</div>`;
+        return `<div class="h-pill">${v.toFixed(2)}x</div>`;
       }).join("");
 
-      row.innerHTML = firstPill + pastPills;
+      row.innerHTML = firstPill + items;
     }
 
-    function renderPlayers() {
+    function renderParticipants() {
       const card = document.getElementById("playersCard");
-      if (roundPlayers.length === 0) {
+      if (participants.length === 0) {
         card.innerHTML = `
           <div class="empty-players">
             <div class="empty-icon">👥</div>
-            <div style="font-weight:700; color:#fff; font-size:14px;">No players yet</div>
-            <div style="font-size:12px;">Wait for next round</div>
+            <div style="font-weight:700; color:#fff; font-size:14px;">No active bets yet</div>
+            <div style="font-size:12px;">Place your bet to join this round</div>
           </div>
         `;
         return;
       }
 
-      card.innerHTML = roundPlayers.map(p => {
-        const currentMult = p.cashed ? p.cashMult : (phase === "FLYING" ? multiplier : 1.0);
-        const winVal = (p.bet * currentMult).toFixed(2);
+      card.innerHTML = participants.map(p => {
+        const curMult = p.cashed ? p.cashMult : (phase === "FLYING" ? multiplier : 1.0);
+        const curVal = (p.bet * curMult).toFixed(4);
+        const nftTag = p.nft ? ` • ${p.nft.emoji} ${p.nft.name}` : "";
         return `
           <div class="player-row">
             <div class="p-left">
-              <div class="p-avatar">${p.name.slice(0, 1).toUpperCase()}</div>
+              <div class="p-avatar">${playerName.slice(0, 1).toUpperCase()}</div>
               <div>
                 <div class="p-name">${p.name}</div>
-                <div class="p-bet-info">
-                  <span class="ton-icon" style="width:14px;height:14px;font-size:8px;">💎</span>
-                  <span>${p.bet.toFixed(2)}</span>
-                  <span class="p-mult">x${currentMult.toFixed(2)}</span>
+                <div class="p-sub">
+                  <span>Bet ${p.bet.toFixed(2)} TON</span>
+                  <span class="p-mult">x${curMult.toFixed(2)}</span>
                 </div>
               </div>
             </div>
             <div class="p-right">
-              <div class="p-win-val">
-                <span class="ton-icon" style="width:14px;height:14px;font-size:8px;">💎</span>
-                <span>${winVal}</span>
-              </div>
-              <div class="p-gift-box">${p.cashed ? p.gift : ""}</div>
+              <span>${curVal} TON${nftTag}</span>
             </div>
           </div>
         `;
@@ -1031,137 +843,196 @@
       const btn = document.getElementById("mainBtn");
       if (phase === "FLYING" && myBet > 0 && !myCashedOut) {
         btn.className = "main-btn cashout";
-        btn.textContent = "Cash Out";
+        btn.textContent = `Cash Out (${(myBet * multiplier).toFixed(4)} TON)`;
       } else if (phase === "COUNTDOWN" && myBet > 0) {
         btn.className = "main-btn waiting";
-        btn.textContent = "Waiting";
+        btn.textContent = "Waiting for launch...";
       } else {
         btn.className = "main-btn place";
         btn.textContent = "Place bet";
       }
     }
 
-    function startCountdownPhase() {
-      clearInterval(phaseTimer);
+    function updateNftHud() {
+      const banner = document.getElementById("nftBanner");
+      const multEl = document.getElementById("liveMult");
+      const nft = getNftGiftForMultiplier(multiplier);
+
+      if (phase === "FLYING" && nft) {
+        banner.style.display = "flex";
+        multEl.classList.add("tier-nft");
+        document.getElementById("nftBannerEmoji").textContent = nft.emoji;
+        document.getElementById("nftBannerName").textContent = `NFT: ${nft.name}`;
+        document.getElementById("nftBannerPrice").textContent = `~${nft.price.toFixed(2)} TON`;
+      } else {
+        banner.style.display = "none";
+        multEl.classList.remove("tier-nft");
+      }
+    }
+
+    // Balanced outcome curve: frequent wins/losses, occasional 50x-500x+ spikes
+    function generateCrashTarget() {
+      const roll = Math.random();
+      if (roll < 0.28) {
+        return Number((1.01 + Math.random() * 0.35).toFixed(2)); // Fast crash (loss risk)
+      }
+      if (roll < 0.82) {
+        return Number((1.36 + Math.random() * 3.64).toFixed(2)); // Standard TON zone (1.36x - 5.00x)
+      }
+      if (roll < 0.975) {
+        return Number((5.0 + Math.random() * 45.0).toFixed(2)); // NFT zone (5x - 50x)
+      }
+      if (roll < 0.996) {
+        return Number((50.0 + Math.random() * 200.0).toFixed(2)); // High tier (50x - 250x)
+      }
+      return Number((250.0 + Math.random() * 450.0).toFixed(2)); // Rare 500x+ spike
+    }
+
+    function drawFlightScene(isCrashed) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (trailPoints.length < 2) return;
+
+      const strokeColor = isCrashed ? "#ef4444" : (multiplier >= 5.0 ? "#fbbf24" : "#29b6f6");
+
+      // Subtle area fill under line
+      ctx.beginPath();
+      ctx.moveTo(trailPoints[0].x, canvas.height);
+      for (const pt of trailPoints) {
+        ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.lineTo(trailPoints[trailPoints.length - 1].x, canvas.height);
+      ctx.closePath();
+      ctx.fillStyle = isCrashed ? "rgba(239, 68, 68, 0.14)" : "rgba(41, 182, 246, 0.12)";
+      ctx.fill();
+
+      // Line underneath rocket
+      ctx.beginPath();
+      ctx.moveTo(trailPoints[0].x, trailPoints[0].y);
+      for (let i = 1; i < trailPoints.length; i++) {
+        ctx.lineTo(trailPoints[i].x, trailPoints[i].y);
+      }
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+
+    function startCountdown() {
+      clearInterval(loopTimer);
       phase = "COUNTDOWN";
-      countdownVal = 5;
       myCashedOut = false;
+      trailPoints = [];
 
       document.getElementById("countdownBox").style.display = "flex";
-      document.getElementById("rocketBox").style.display = "none";
-      document.getElementById("bigResult").style.display = "none";
+      document.getElementById("rocketMover").style.display = "none";
+      document.getElementById("liveMult").style.display = "none";
+      document.getElementById("nftBanner").style.display = "none";
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      participants = myBet > 0
+        ? [{ name: playerName, bet: myBet, cashed: false, cashMult: 1.0, nft: null }]
+        : [];
+
+      renderParticipants();
+      renderHistory();
+      updateMainButton();
 
       const ringFg = document.getElementById("ringFg");
       const numEl = document.getElementById("countdownNum");
       const circumference = 301.6;
-
-      // Keep user's pre-placed bet if any
-      roundPlayers = myBet > 0
-        ? [{ name: playerName, bet: myBet, cashed: false, cashMult: 1.0, gift: "🖋️", isMe: true }]
-        : [];
-
-      renderPlayers();
-      renderHistory();
-      updateMainButton();
-
       const startMs = performance.now();
-      const totalMs = 5000;
+      const durationMs = 5000;
 
-      phaseTimer = setInterval(() => {
-        const elapsed = performance.now() - startMs;
-        const left = Math.max(0, totalMs - elapsed);
+      loopTimer = setInterval(() => {
+        const left = Math.max(0, durationMs - (performance.now() - startMs));
         const sec = Math.ceil(left / 1000);
         numEl.textContent = sec;
-
-        const progress = left / totalMs;
-        ringFg.style.strokeDashoffset = circumference * (1 - progress);
+        ringFg.style.strokeDashoffset = circumference * (1 - left / durationMs);
         ringFg.style.stroke = sec <= 2 ? "#f97316" : "#22c55e";
 
-        // Add simulated players mid-countdown
-        if (elapsed > 1400 && roundPlayers.length < 2) {
-          BOT_PLAYERS.forEach(bp => {
-            if (!roundPlayers.find(x => x.name === bp.name)) {
-              roundPlayers.push({ name: bp.name, bet: bp.bet, cashed: false, cashMult: 1.0, gift: bp.gift });
-            }
-          });
-          renderPlayers();
-        }
-
         if (left <= 0) {
-          clearInterval(phaseTimer);
-          startFlyingPhase();
+          clearInterval(loopTimer);
+          startFlight();
         }
       }, 60);
     }
 
-    function generateCrashPoint() {
-      const r = Math.random();
-      if (r < 0.12) return Number((1.01 + Math.random() * 0.15).toFixed(2));
-      const raw = 0.98 / (1 - r * 0.9);
-      return Math.min(Math.max(Number(raw.toFixed(2)), 1.05), 15.0);
-    }
-
-    function startFlyingPhase() {
+    function startFlight() {
+      resizeCanvas();
       phase = "FLYING";
       multiplier = 1.0;
-      crashAt = generateCrashPoint();
+      crashAt = generateCrashTarget();
+      trailPoints = [];
 
       document.getElementById("countdownBox").style.display = "none";
-      document.getElementById("bigResult").style.display = "none";
-      const rocketBox = document.getElementById("rocketBox");
-      rocketBox.style.display = "flex";
+      const multEl = document.getElementById("liveMult");
+      const rocketEl = document.getElementById("rocketMover");
 
-      const ships = ["🚀", "🛸", "🎁", "💎"];
-      document.getElementById("rocketEmoji").textContent = ships[Math.floor(Math.random() * ships.length)];
+      multEl.style.display = "block";
+      multEl.className = "live-mult";
+      multEl.textContent = "1.00x";
+
+      rocketEl.style.display = "block";
+      rocketEl.classList.remove("exploded");
+      rocketEl.textContent = "🚀";
 
       updateMainButton();
       renderHistory();
 
       const startMs = performance.now();
-      const autoTarget = parseFloat(document.getElementById("autoCashInput").value) || 2.0;
 
-      phaseTimer = setInterval(() => {
+      loopTimer = setInterval(() => {
         const elapsed = (performance.now() - startMs) / 1000;
-        multiplier = Number((1 + Math.pow(elapsed * 0.45, 1.45)).toFixed(2));
 
-        // Bot cashouts
-        roundPlayers.forEach(p => {
-          if (!p.isMe && !p.cashed && multiplier >= p.target) {
-            p.cashed = true;
-            p.cashMult = p.target;
-          }
-        });
+        // Smooth acceleration that supports reaching 500x+ in long runs
+        multiplier = Number((1 + Math.pow(elapsed * 0.72, 1.85)).toFixed(2));
 
-        // Auto cashout check
-        if (myBet > 0 && !myCashedOut && autoCashEnabled && multiplier >= autoTarget) {
-          performCashOut();
-        }
+        // Position rocket along a climbing arc with a trail line underneath
+        const progress = Math.min(elapsed / 8.0, 1);
+        const rx = 34 + progress * (canvas.width - 78);
+        const ry = (canvas.height - 34) - Math.pow(progress, 0.78) * (canvas.height - 96);
 
+        rocketEl.style.left = `${rx}px`;
+        rocketEl.style.top = `${ry}px`;
+        rocketEl.style.transform = `translate(-50%, -50%) rotate(-22deg)`;
+
+        trailPoints.push({ x: rx, y: ry + 14 });
+        if (trailPoints.length > 90) trailPoints.shift();
+
+        multEl.textContent = `${multiplier.toFixed(2)}x`;
+        updateNftHud();
+        drawFlightScene(false);
         renderHistory();
-        renderPlayers();
+        renderParticipants();
         updateMainButton();
 
         if (multiplier >= crashAt) {
-          clearInterval(phaseTimer);
-          triggerCrash();
+          clearInterval(loopTimer);
+          handleCrash();
         }
-      }, 70);
+      }, 50);
     }
 
     function performCashOut() {
       if (phase !== "FLYING" || myBet <= 0 || myCashedOut) return;
       myCashedOut = true;
 
-      const payout = Number((myBet * multiplier).toFixed(2));
-      balance = Number((balance + payout).toFixed(3));
+      const payout = Number((myBet * multiplier).toFixed(4));
+      balance = Number((balance + payout).toFixed(4));
       syncBalanceUI();
 
-      const meRow = roundPlayers.find(p => p.isMe);
-      const giftItem = GIFTS_CATALOG[Math.floor(Math.random() * GIFTS_CATALOG.length)];
-      if (meRow) {
-        meRow.cashed = true;
-        meRow.cashMult = multiplier;
-        meRow.gift = giftItem.emoji;
+      const nftAward = getNftGiftForMultiplier(multiplier);
+      if (nftAward) {
+        unlockedGifts.push({
+          ...nftAward,
+          mult: multiplier.toFixed(2)
+        });
+      }
+
+      if (participants[0]) {
+        participants[0].cashed = true;
+        participants[0].cashMult = multiplier;
+        participants[0].nft = nftAward;
       }
 
       if (tg) {
@@ -1169,31 +1040,30 @@
           action: "cashout",
           bet: myBet,
           multiplier: multiplier,
-          payout: payout
+          payout: payout,
+          nft: nftAward ? nftAward.name : null
         }));
       }
 
-      currentReward = {
-        name: giftItem.name,
-        emoji: giftItem.emoji,
-        value: payout,
-        bet: myBet
-      };
-
       myBet = 0;
+      renderParticipants();
       updateMainButton();
-      renderPlayers();
-      openRewardModal(currentReward);
     }
 
-    function triggerCrash() {
+    function handleCrash() {
       phase = "CRASHED";
-      document.getElementById("rocketBox").style.display = "none";
+      const multEl = document.getElementById("liveMult");
+      const rocketEl = document.getElementById("rocketMover");
 
-      const resEl = document.getElementById("bigResult");
-      resEl.style.display = "block";
-      resEl.textContent = `${crashAt.toFixed(2)}x`;
-      resEl.className = myCashedOut ? "big-result green" : "big-result red";
+      multEl.className = "live-mult crashed";
+      multEl.textContent = `${crashAt.toFixed(2)}x`;
+      document.getElementById("nftBanner").style.display = "none";
+
+      rocketEl.textContent = "💥";
+      rocketEl.classList.add("exploded");
+      rocketEl.style.transform = "translate(-50%, -50%) scale(1.25)";
+
+      drawFlightScene(true);
 
       history.unshift(crashAt);
       renderHistory();
@@ -1210,7 +1080,7 @@
       }
 
       updateMainButton();
-      setTimeout(startCountdownPhase, 2600);
+      setTimeout(startCountdown, 2400);
     }
 
     function onMainBtnClick() {
@@ -1220,7 +1090,7 @@
       }
       if (myBet > 0) return;
       syncBalanceUI();
-      updatePlaceBetLabel();
+      updateBetLabel();
       openModal("betModal");
     }
 
@@ -1232,191 +1102,75 @@
       document.getElementById(id).classList.remove("open");
     }
 
-    function selectBetMode(mode) {
-      document.getElementById("tabTon").classList.toggle("active", mode === "ton");
-      document.getElementById("tabGifts").classList.toggle("active", mode === "gifts");
-      document.getElementById("tonModePanel").style.display = mode === "ton" ? "block" : "none";
-      document.getElementById("giftsModePanel").style.display = mode === "gifts" ? "block" : "none";
-
-      if (mode === "gifts") {
-        const list = document.getElementById("modalGiftList");
-        if (backpack.length === 0) {
-          list.innerHTML = `<div style="text-align:center;color:var(--muted);padding:16px;">No gifts in backpack yet.</div>`;
-        } else {
-          list.innerHTML = backpack.map((g, idx) => `
-            <div class="player-row">
-              <div>${g.emoji} <b>${g.name}</b> (${g.value.toFixed(2)} TON)</div>
-              <button class="q-chip" style="padding:6px 12px;background:var(--blue);" onclick="betWithBackpackGift(${idx})">Bet</button>
-            </div>
-          `).join("");
-        }
-      }
+    function setQuickBet(v) {
+      document.getElementById("betAmountInput").value = v;
+      updateBetLabel();
     }
 
-    function setQuickBet(val) {
-      document.getElementById("betAmountInput").value = val;
-      updatePlaceBetLabel();
-    }
-
-    function updatePlaceBetLabel() {
-      const val = parseFloat(document.getElementById("betAmountInput").value) || 0;
-      document.getElementById("confirmBetBtn").textContent = `Place ${val.toFixed(2)} TON Bet`;
-    }
-
-    function toggleAutoCash() {
-      autoCashEnabled = !autoCashEnabled;
-      document.getElementById("autoToggle").classList.toggle("on", autoCashEnabled);
-      document.getElementById("autoCashInput").style.display = autoCashEnabled ? "block" : "none";
+    function updateBetLabel() {
+      const v = parseFloat(document.getElementById("betAmountInput").value) || 0;
+      document.getElementById("confirmBetBtn").textContent = `Place ${v.toFixed(2)} TON Bet`;
     }
 
     function confirmPlaceBet() {
-      const val = parseFloat(document.getElementById("betAmountInput").value);
-      if (isNaN(val) || val <= 0 || val > balance) {
+      const v = parseFloat(document.getElementById("betAmountInput").value);
+      if (isNaN(v) || v <= 0 || v > balance) {
         alert("Insufficient TON balance!");
         return;
       }
-
-      balance = Number((balance - val).toFixed(3));
-      myBet = val;
+      balance = Number((balance - v).toFixed(4));
+      myBet = v;
       syncBalanceUI();
       closeModal("betModal");
 
-      if (phase === "COUNTDOWN" && !roundPlayers.find(p => p.isMe)) {
-        roundPlayers.unshift({ name: playerName, bet: myBet, cashed: false, cashMult: 1.0, gift: "🖋️", isMe: true });
-        renderPlayers();
+      if (phase === "COUNTDOWN") {
+        participants = [{ name: playerName, bet: myBet, cashed: false, cashMult: 1.0, nft: null }];
+        renderParticipants();
       }
-      updateMainButton();
-    }
-
-    function openRewardModal(reward) {
-      document.getElementById("rewardEmoji").textContent = reward.emoji;
-      document.getElementById("rewardName").textContent = reward.name;
-      document.getElementById("rewardValue").textContent = reward.value.toFixed(2);
-      openModal("rewardModal");
-    }
-
-    function sellReward() {
-      closeModal("rewardModal");
-      currentReward = null;
-    }
-
-    function keepReward() {
-      if (currentReward) {
-        // Deduct TON payout because player keeps the NFT Gift item instead
-        balance = Math.max(0, Number((balance - currentReward.value).toFixed(3)));
-        syncBalanceUI();
-        backpack.push(currentReward);
-        renderBackpack();
-        currentReward = null;
-      }
-      closeModal("rewardModal");
-    }
-
-    function rebetWithReward() {
-      if (currentReward) {
-        const val = currentReward.value;
-        if (val <= balance) {
-          balance = Number((balance - val).toFixed(3));
-          myBet = val;
-          syncBalanceUI();
-          updateMainButton();
-        }
-        currentReward = null;
-      }
-      closeModal("rewardModal");
-    }
-
-    function betWithBackpackGift(idx) {
-      const item = backpack.splice(idx, 1)[0];
-      myBet = item.value;
-      renderBackpack();
-      closeModal("betModal");
       updateMainButton();
     }
 
     function renderBackpack() {
       const grid = document.getElementById("backpackGrid");
-      if (backpack.length === 0) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px;">Empty backpack</div>`;
+      if (unlockedGifts.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:18px;">Cash out at 5.00x or higher to unlock TG NFT gifts.</div>`;
         return;
       }
-      grid.innerHTML = backpack.map(g => `
+      grid.innerHTML = unlockedGifts.map(g => `
         <div class="gift-card">
-          <div style="font-size:36px;">${g.emoji}</div>
+          <div style="font-size:32px;">${g.emoji}</div>
           <div style="font-weight:700;font-size:13px;">${g.name}</div>
-          <div style="color:var(--ton);font-size:12px;font-weight:700;">💎 ${g.value.toFixed(2)}</div>
+          <div style="color:var(--gold);font-size:11px;font-weight:700;">At ${g.mult}x (~${g.price} TON)</div>
         </div>
       `).join("");
     }
 
-    function switchTab(pageId, el) {
+    function switchTab(page, el) {
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      document.getElementById(`page-${pageId}`).classList.add("active");
+      document.getElementById(`page-${page}`).classList.add("active");
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
       el.classList.add("active");
-      if (pageId === "backpack") renderBackpack();
-    }
-
-    function openDepositHint() {
-      if (tg) tg.close();
-      else alert("Use /start -> Deposit TON inside the Telegram Bot!");
-    }
-
-    function shareInvite() {
-      if (tg) tg.close();
-    }
-
-    function toggleSound() {}
-
-    // Particle Canvas
-    const canvas = document.getElementById("fxCanvas");
-    const ctx = canvas.getContext("2d");
-    let dots = [];
-
-    function initParticles() {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
-      dots = Array.from({ length: 18 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 2 + 1,
-        vx: -(Math.random() * 1.4 + 0.4),
-        vy: (Math.random() - 0.5) * 0.4
-      }));
-    }
-
-    function drawParticles() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (phase === "FLYING") {
-        ctx.fillStyle = "rgba(255,255,255,0.5)";
-        dots.forEach(d => {
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx.fill();
-          d.x += d.vx;
-          d.y += d.vy;
-          if (d.x < 0) d.x = canvas.width;
-        });
+      if (page === "backpack") renderBackpack();
+      if (page === "leaderboard") {
+        document.getElementById("leaderContent").innerHTML = `
+          <div class="player-row">
+            <div><b>#1</b> ${playerName}</div>
+            <div style="color:var(--ton);font-weight:700;">💎 ${balance.toFixed(4)} TON</div>
+          </div>
+        `;
       }
-      requestAnimationFrame(drawParticles);
     }
 
-    // Populate Leaderboard
-    document.getElementById("leaderList").innerHTML = [
-      { name: "أبو كرار", ton: "142.50" },
-      { name: "همام", ton: "98.20" },
-      { name: "Regret", ton: "64.80" }
-    ].map((u, i) => `
-      <div class="player-row">
-        <div><b>#${i + 1}</b> ${u.name}</div>
-        <div style="color:var(--ton);font-weight:700;">💎 ${u.ton}</div>
-      </div>
-    `).join("");
+    function closeAppToBot() {
+      if (tg) tg.close();
+    }
 
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
     syncBalanceUI();
-    initParticles();
-    drawParticles();
-    startCountdownPhase();
+    renderHistory();
+    renderParticipants();
+    startCountdown();
   </script>
 </body>
 </html>
