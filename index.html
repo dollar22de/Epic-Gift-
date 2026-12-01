@@ -17,7 +17,6 @@
       --blue: #1a94ff;
       --green: #22c55e;
       --red: #ef4444;
-      --purple: #8b5cf6;
       --ton: #29b6f6;
       --gold: #f59e0b;
     }
@@ -64,7 +63,8 @@
       align-items: center;
       justify-content: center;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
+      font-weight: 700;
     }
 
     .live-dot {
@@ -85,7 +85,7 @@
       padding: 5px 6px 5px 12px;
     }
 
-    .ton-badge {
+    .ton-circle {
       width: 18px;
       height: 18px;
       border-radius: 50%;
@@ -93,9 +93,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 10px;
-      font-weight: 900;
-      color: #fff;
       flex-shrink: 0;
     }
 
@@ -130,11 +127,10 @@
       display: flex;
     }
 
-    /* Flight Stage */
     .stage {
       position: relative;
       height: 235px;
-      background: radial-gradient(circle at 20% 85%, rgba(41, 182, 246, 0.08), transparent 60%), var(--surface);
+      background: radial-gradient(circle at 20% 85%, rgba(41, 182, 246, 0.09), transparent 60%), var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
       overflow: hidden;
@@ -220,16 +216,12 @@
     .nft-tier-banner {
       display: none;
       align-items: center;
-      gap: 8px;
-      background: rgba(24, 25, 28, 0.88);
-      border: 1px solid rgba(251, 191, 36, 0.55);
+      gap: 9px;
+      background: rgba(24, 25, 28, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.6);
       border-radius: 14px;
       padding: 6px 10px;
       backdrop-filter: blur(6px);
-    }
-
-    .nft-tier-emoji {
-      font-size: 24px;
     }
 
     .nft-tier-meta {
@@ -251,17 +243,14 @@
     .rocket-mover {
       position: absolute;
       z-index: 5;
-      font-size: 46px;
+      width: 52px;
+      height: 52px;
       transform: translate(-50%, -50%);
-      filter: drop-shadow(0 0 16px rgba(41, 182, 246, 0.55));
       display: none;
+      align-items: center;
+      justify-content: center;
     }
 
-    .rocket-mover.exploded {
-      filter: drop-shadow(0 0 22px rgba(239, 68, 68, 0.9));
-    }
-
-    /* History Row */
     .history-row {
       display: flex;
       align-items: center;
@@ -305,7 +294,6 @@
       color: #fde68a;
     }
 
-    /* Main Action Button */
     .main-btn {
       width: 100%;
       height: 50px;
@@ -332,7 +320,6 @@
       color: #fff;
     }
 
-    /* Players Card */
     .players-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -355,7 +342,7 @@
       padding: 24px 0;
     }
 
-    .empty-icon {
+    .empty-badge {
       width: 44px;
       height: 44px;
       border-radius: 12px;
@@ -363,7 +350,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
     }
 
     .player-row {
@@ -422,7 +411,6 @@
       font-size: 13px;
     }
 
-    /* Bottom Nav */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -448,10 +436,8 @@
       cursor: pointer;
     }
 
-    .nav-item .nav-ico { font-size: 18px; }
     .nav-item.active { color: #fff; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -515,6 +501,7 @@
     .amount-field {
       display: flex;
       align-items: center;
+      gap: 8px;
       background: #141518;
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
@@ -564,13 +551,13 @@
 
     .gift-card {
       background: var(--surface-2);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(251, 191, 36, 0.25);
       border-radius: 14px;
       padding: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
   </style>
 </head>
@@ -579,10 +566,14 @@
   <div class="header">
     <div class="header-left">
       <div class="icon-pill"><div class="live-dot"></div></div>
-      <div class="icon-pill">🚀</div>
+      <div class="icon-pill">EG</div>
     </div>
     <div class="balance-pill">
-      <span class="ton-badge">💎</span>
+      <span class="ton-circle">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L3 7.5L12 21L21 7.5L12 2Z" fill="#fff"/>
+        </svg>
+      </span>
       <span class="balance-text" id="balanceDisplay">0.000</span>
       <button class="plus-btn" onclick="closeAppToBot()">+</button>
     </div>
@@ -596,9 +587,9 @@
       <div class="hud-overlay">
         <div class="live-mult" id="liveMult">1.00x</div>
         <div class="nft-tier-banner" id="nftBanner">
-          <div class="nft-tier-emoji" id="nftBannerEmoji">🎁</div>
+          <div id="nftBannerArt"></div>
           <div class="nft-tier-meta">
-            <div class="nft-tier-name" id="nftBannerName">TG Gift</div>
+            <div class="nft-tier-name" id="nftBannerName">NFT Gift</div>
             <div class="nft-tier-val" id="nftBannerPrice">5.00 TON</div>
           </div>
         </div>
@@ -612,7 +603,7 @@
         <div class="countdown-num" id="countdownNum">5</div>
       </div>
 
-      <div class="rocket-mover" id="rocketMover">🚀</div>
+      <div class="rocket-mover" id="rocketMover"></div>
     </div>
 
     <div class="history-row" id="historyRow"></div>
@@ -625,7 +616,7 @@
   <!-- BACKPACK -->
   <div class="page" id="page-backpack">
     <div class="section-card">
-      <h3 style="margin-bottom: 10px;">🎒 Unlocked TG NFT Gifts (5+ TON)</h3>
+      <h3 style="margin-bottom: 10px;">Unlocked NFT Gifts (5.00x+)</h3>
       <div class="gift-grid" id="backpackGrid"></div>
     </div>
   </div>
@@ -633,19 +624,18 @@
   <!-- INVITE -->
   <div class="page" id="page-invite">
     <div class="section-card" style="text-align:center; padding: 24px 16px;">
-      <div style="font-size: 40px; margin-bottom: 8px;">👥</div>
-      <h3>Invite Friends</h3>
-      <p style="color: var(--muted); font-size: 13px; margin: 8px 0 14px;">
-        Share your personal invite link from the bot to earn TON bonuses.
+      <h3 style="margin-bottom: 8px;">Invite Friends</h3>
+      <p style="color: var(--muted); font-size: 13px; margin-bottom: 14px;">
+        Open the bot menu to share your referral link and earn TON bonuses.
       </p>
-      <button class="main-btn place" onclick="closeAppToBot()">Open Invite in Bot</button>
+      <button class="main-btn place" onclick="closeAppToBot()">Back to Bot</button>
     </div>
   </div>
 
   <!-- LEADERBOARD -->
   <div class="page" id="page-leaderboard">
-    <div class="section-card" id="leaderCard">
-      <h3 style="margin-bottom: 10px;">🏆 Active Session Player</h3>
+    <div class="section-card">
+      <h3 style="margin-bottom: 10px;">Player Stats</h3>
       <div id="leaderContent"></div>
     </div>
   </div>
@@ -653,33 +643,33 @@
   <!-- EARN -->
   <div class="page" id="page-earn">
     <div class="section-card">
-      <h3 style="margin-bottom: 8px;">💎 TON & NFT Tiers</h3>
-      <p style="color: var(--muted); font-size: 13px; line-height: 1.6;">
-        • Below <b>5.00x</b>: Pure TON multiplier.<br />
-        • <b>5.00x+</b>: Telegram NFT Gift tiers scale up to <b>500x+</b>.
+      <h3 style="margin-bottom: 8px;">Reward Rules</h3>
+      <p style="color: var(--muted); font-size: 13px; line-height: 1.65;">
+        • Below <b>5.00x</b>: TON multiplier payout only.<br />
+        • <b>5.00x and above</b>: Unlocks custom illustrated NFT collectibles that scale in value up to <b>500x+</b>.
       </p>
     </div>
   </div>
 
   <div class="bottom-nav">
     <div class="nav-item" onclick="switchTab('backpack', this)">
-      <div class="nav-ico">🎒</div>
+      <div>BAG</div>
       <div>Backpack</div>
     </div>
     <div class="nav-item" onclick="switchTab('invite', this)">
-      <div class="nav-ico">👥</div>
+      <div>REF</div>
       <div>Invite</div>
     </div>
     <div class="nav-item active" onclick="switchTab('home', this)">
-      <div class="nav-ico">🏠</div>
+      <div>HOME</div>
       <div>Home</div>
     </div>
     <div class="nav-item" onclick="switchTab('leaderboard', this)">
-      <div class="nav-ico">🏆</div>
+      <div>TOP</div>
       <div>Leaderboard</div>
     </div>
     <div class="nav-item" onclick="switchTab('earn', this)">
-      <div class="nav-ico">🪙</div>
+      <div>TIERS</div>
       <div>Earn</div>
     </div>
   </div>
@@ -700,7 +690,11 @@
 
         <div class="amount-field">
           <input type="number" id="betAmountInput" step="0.1" min="0.1" value="0.5" oninput="updateBetLabel()" />
-          <span class="ton-badge">💎</span>
+          <span class="ton-circle">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L3 7.5L12 21L21 7.5L12 2Z" fill="#fff"/>
+            </svg>
+          </span>
         </div>
 
         <div class="quick-row">
@@ -740,24 +734,82 @@
     let balance = urlParams.has("bal") ? parseFloat(urlParams.get("bal")) : 0.0;
     if (isNaN(balance)) balance = 0.0;
 
-    // Telegram NFT Gift tiers starting strictly at 5.00x and scaling up
+    // Illustrated SVG Rocket & Crash Burst
+    function rocketSvg(crashed) {
+      if (crashed) {
+        return `
+          <svg width="50" height="50" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="24" fill="rgba(239,68,68,0.22)"/>
+            <path d="M32 8L37 22L52 17L42 30L56 38L41 41L46 56L32 45L18 56L23 41L8 38L22 30L12 17L27 22L32 8Z" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/>
+            <circle cx="32" cy="33" r="8" fill="#fef08a"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="shipBody" x1="16" y1="8" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#e0f2fe"/>
+              <stop offset="55%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#1d4ed8"/>
+            </linearGradient>
+            <linearGradient id="flameGrad" x1="20" y1="42" x2="20" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#f97316"/>
+            </linearGradient>
+          </defs>
+          <path d="M18 43C15 48 16 55 21 58C24 54 25 49 23 44" fill="url(#flameGrad)"/>
+          <path d="M44 10C48 22 42 36 30 44L20 34C28 22 42 14 44 10Z" fill="url(#shipBody)" stroke="#bae6fd" stroke-width="1.5"/>
+          <circle cx="35" cy="24" r="5.5" fill="#0f172a" stroke="#7dd3fc" stroke-width="2"/>
+          <path d="M22 34L13 36L19 42L24 38Z" fill="#2563eb"/>
+          <path d="M30 42L28 51L34 45L33 40Z" fill="#2563eb"/>
+        </svg>
+      `;
+    }
+
+    // Custom Illustrated NFT Collectibles (for 5.00x and above)
+    function nftSvg(tierIndex, size = 34) {
+      const palettes = [
+        { bg1: "#3b82f6", bg2: "#1d4ed8", accent: "#fde047", core: "#93c5fd" }, // 5x+ Calendar Cube
+        { bg1: "#a855f7", bg2: "#6d28d9", accent: "#5eead4", core: "#d8b4fe" }, // 15x+ Mystic Vial
+        { bg1: "#22c55e", bg2: "#15803d", accent: "#fef08a", core: "#86efac" }, // 50x+ Emerald Crest
+        { bg1: "#f59e0b", bg2: "#b45309", accent: "#fef3c7", core: "#fde68a" }, // 150x+ Royal Crown
+        { bg1: "#ec4899", bg2: "#be185d", accent: "#67e8f9", core: "#f9a8d4" }  // 400x+ Astral Prism
+      ];
+      const p = palettes[tierIndex] || palettes[0];
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="g${tierIndex}" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="${p.bg1}"/>
+              <stop offset="100%" stop-color="${p.bg2}"/>
+            </linearGradient>
+          </defs>
+          <rect x="8" y="8" width="48" height="48" rx="14" fill="url(#g${tierIndex})" stroke="${p.accent}" stroke-width="2.5"/>
+          <polygon points="32,16 46,32 32,48 18,32" fill="${p.core}" opacity="0.35"/>
+          <circle cx="32" cy="32" r="10" fill="${p.accent}"/>
+          <circle cx="29" cy="29" r="3" fill="#ffffff"/>
+        </svg>
+      `;
+    }
+
     const NFT_TIERS = [
-      { minMult: 5.0, name: "Desk Calendar", emoji: "📅", baseTon: 5.0 },
-      { minMult: 15.0, name: "Magic Potion", emoji: "🧪", baseTon: 15.0 },
-      { minMult: 50.0, name: "Plush Pepe", emoji: "🐸", baseTon: 50.0 },
-      { minMult: 150.0, name: "Durov's Cap", emoji: "🧢", baseTon: 150.0 },
-      { minMult: 400.0, name: "Astral Shard", emoji: "💎", baseTon: 400.0 }
+      { idx: 0, minMult: 5.0, name: "Chrono Cube" },
+      { idx: 1, minMult: 15.0, name: "Ether Vial" },
+      { idx: 2, minMult: 50.0, name: "Emerald Relic" },
+      { idx: 3, minMult: 150.0, name: "Solar Crown" },
+      { idx: 4, minMult: 400.0, name: "Astral Prism" }
     ];
 
-    function getNftGiftForMultiplier(mult) {
+    function getNftForMultiplier(mult) {
       if (mult < 5.0) return null;
-      let chosen = NFT_TIERS[0];
+      let tier = NFT_TIERS[0];
       for (const t of NFT_TIERS) {
-        if (mult >= t.minMult) chosen = t;
+        if (mult >= t.minMult) tier = t;
       }
       return {
-        name: chosen.name,
-        emoji: chosen.emoji,
+        idx: tier.idx,
+        name: tier.name,
         price: Number((mult * 0.25).toFixed(2))
       };
     }
@@ -768,7 +820,7 @@
     let myBet = 0;
     let myCashedOut = false;
     let history = [1.82, 1.12, 6.45, 1.04, 2.30];
-    let participants = []; // Only real participants who bet
+    let participants = [];
     let unlockedGifts = [];
     let loopTimer = null;
     let trailPoints = [];
@@ -794,7 +846,7 @@
         : `<div class="h-pill bet-tag">BET</div>`;
 
       const items = history.slice(0, 8).map(v => {
-        if (v >= 5.0) return `<div class="h-pill nft-tag">🎁 ${v.toFixed(2)}x</div>`;
+        if (v >= 5.0) return `<div class="h-pill nft-tag">NFT ${v.toFixed(2)}x</div>`;
         if (v < 1.35) return `<div class="h-pill crash-tag">${v.toFixed(2)}x</div>`;
         return `<div class="h-pill">${v.toFixed(2)}x</div>`;
       }).join("");
@@ -807,7 +859,7 @@
       if (participants.length === 0) {
         card.innerHTML = `
           <div class="empty-players">
-            <div class="empty-icon">👥</div>
+            <div class="empty-badge">0</div>
             <div style="font-weight:700; color:#fff; font-size:14px;">No active bets yet</div>
             <div style="font-size:12px;">Place your bet to join this round</div>
           </div>
@@ -818,7 +870,7 @@
       card.innerHTML = participants.map(p => {
         const curMult = p.cashed ? p.cashMult : (phase === "FLYING" ? multiplier : 1.0);
         const curVal = (p.bet * curMult).toFixed(4);
-        const nftTag = p.nft ? ` • ${p.nft.emoji} ${p.nft.name}` : "";
+        const giftBadge = p.nft ? `${nftSvg(p.nft.idx, 24)}<span>${p.nft.name}</span>` : "";
         return `
           <div class="player-row">
             <div class="p-left">
@@ -832,7 +884,8 @@
               </div>
             </div>
             <div class="p-right">
-              <span>${curVal} TON${nftTag}</span>
+              <span>${curVal} TON</span>
+              ${giftBadge}
             </div>
           </div>
         `;
@@ -856,13 +909,13 @@
     function updateNftHud() {
       const banner = document.getElementById("nftBanner");
       const multEl = document.getElementById("liveMult");
-      const nft = getNftGiftForMultiplier(multiplier);
+      const nft = getNftForMultiplier(multiplier);
 
       if (phase === "FLYING" && nft) {
         banner.style.display = "flex";
         multEl.classList.add("tier-nft");
-        document.getElementById("nftBannerEmoji").textContent = nft.emoji;
-        document.getElementById("nftBannerName").textContent = `NFT: ${nft.name}`;
+        document.getElementById("nftBannerArt").innerHTML = nftSvg(nft.idx, 30);
+        document.getElementById("nftBannerName").textContent = nft.name;
         document.getElementById("nftBannerPrice").textContent = `~${nft.price.toFixed(2)} TON`;
       } else {
         banner.style.display = "none";
@@ -870,22 +923,13 @@
       }
     }
 
-    // Balanced outcome curve: frequent wins/losses, occasional 50x-500x+ spikes
     function generateCrashTarget() {
       const roll = Math.random();
-      if (roll < 0.28) {
-        return Number((1.01 + Math.random() * 0.35).toFixed(2)); // Fast crash (loss risk)
-      }
-      if (roll < 0.82) {
-        return Number((1.36 + Math.random() * 3.64).toFixed(2)); // Standard TON zone (1.36x - 5.00x)
-      }
-      if (roll < 0.975) {
-        return Number((5.0 + Math.random() * 45.0).toFixed(2)); // NFT zone (5x - 50x)
-      }
-      if (roll < 0.996) {
-        return Number((50.0 + Math.random() * 200.0).toFixed(2)); // High tier (50x - 250x)
-      }
-      return Number((250.0 + Math.random() * 450.0).toFixed(2)); // Rare 500x+ spike
+      if (roll < 0.28) return Number((1.01 + Math.random() * 0.35).toFixed(2));
+      if (roll < 0.82) return Number((1.36 + Math.random() * 3.64).toFixed(2));
+      if (roll < 0.975) return Number((5.0 + Math.random() * 45.0).toFixed(2));
+      if (roll < 0.996) return Number((50.0 + Math.random() * 200.0).toFixed(2));
+      return Number((250.0 + Math.random() * 450.0).toFixed(2));
     }
 
     function drawFlightScene(isCrashed) {
@@ -894,7 +938,6 @@
 
       const strokeColor = isCrashed ? "#ef4444" : (multiplier >= 5.0 ? "#fbbf24" : "#29b6f6");
 
-      // Subtle area fill under line
       ctx.beginPath();
       ctx.moveTo(trailPoints[0].x, canvas.height);
       for (const pt of trailPoints) {
@@ -905,7 +948,6 @@
       ctx.fillStyle = isCrashed ? "rgba(239, 68, 68, 0.14)" : "rgba(41, 182, 246, 0.12)";
       ctx.fill();
 
-      // Line underneath rocket
       ctx.beginPath();
       ctx.moveTo(trailPoints[0].x, trailPoints[0].y);
       for (let i = 1; i < trailPoints.length; i++) {
@@ -972,9 +1014,8 @@
       multEl.className = "live-mult";
       multEl.textContent = "1.00x";
 
-      rocketEl.style.display = "block";
-      rocketEl.classList.remove("exploded");
-      rocketEl.textContent = "🚀";
+      rocketEl.style.display = "flex";
+      rocketEl.innerHTML = rocketSvg(false);
 
       updateMainButton();
       renderHistory();
@@ -983,18 +1024,15 @@
 
       loopTimer = setInterval(() => {
         const elapsed = (performance.now() - startMs) / 1000;
-
-        // Smooth acceleration that supports reaching 500x+ in long runs
         multiplier = Number((1 + Math.pow(elapsed * 0.72, 1.85)).toFixed(2));
 
-        // Position rocket along a climbing arc with a trail line underneath
         const progress = Math.min(elapsed / 8.0, 1);
         const rx = 34 + progress * (canvas.width - 78);
         const ry = (canvas.height - 34) - Math.pow(progress, 0.78) * (canvas.height - 96);
 
         rocketEl.style.left = `${rx}px`;
         rocketEl.style.top = `${ry}px`;
-        rocketEl.style.transform = `translate(-50%, -50%) rotate(-22deg)`;
+        rocketEl.style.transform = `translate(-50%, -50%) rotate(-18deg)`;
 
         trailPoints.push({ x: rx, y: ry + 14 });
         if (trailPoints.length > 90) trailPoints.shift();
@@ -1021,7 +1059,7 @@
       balance = Number((balance + payout).toFixed(4));
       syncBalanceUI();
 
-      const nftAward = getNftGiftForMultiplier(multiplier);
+      const nftAward = getNftForMultiplier(multiplier);
       if (nftAward) {
         unlockedGifts.push({
           ...nftAward,
@@ -1059,9 +1097,8 @@
       multEl.textContent = `${crashAt.toFixed(2)}x`;
       document.getElementById("nftBanner").style.display = "none";
 
-      rocketEl.textContent = "💥";
-      rocketEl.classList.add("exploded");
-      rocketEl.style.transform = "translate(-50%, -50%) scale(1.25)";
+      rocketEl.innerHTML = rocketSvg(true);
+      rocketEl.style.transform = "translate(-50%, -50%) scale(1.2)";
 
       drawFlightScene(true);
 
@@ -1094,13 +1131,8 @@
       openModal("betModal");
     }
 
-    function openModal(id) {
-      document.getElementById(id).classList.add("open");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     function setQuickBet(v) {
       document.getElementById("betAmountInput").value = v;
@@ -1133,12 +1165,12 @@
     function renderBackpack() {
       const grid = document.getElementById("backpackGrid");
       if (unlockedGifts.length === 0) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:18px;">Cash out at 5.00x or higher to unlock TG NFT gifts.</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:18px;">Cash out at 5.00x or above to collect illustrated NFT gifts.</div>`;
         return;
       }
       grid.innerHTML = unlockedGifts.map(g => `
         <div class="gift-card">
-          <div style="font-size:32px;">${g.emoji}</div>
+          ${nftSvg(g.idx, 46)}
           <div style="font-weight:700;font-size:13px;">${g.name}</div>
           <div style="color:var(--gold);font-size:11px;font-weight:700;">At ${g.mult}x (~${g.price} TON)</div>
         </div>
@@ -1155,7 +1187,7 @@
         document.getElementById("leaderContent").innerHTML = `
           <div class="player-row">
             <div><b>#1</b> ${playerName}</div>
-            <div style="color:var(--ton);font-weight:700;">💎 ${balance.toFixed(4)} TON</div>
+            <div style="color:var(--ton);font-weight:700;">${balance.toFixed(4)} TON</div>
           </div>
         `;
       }
