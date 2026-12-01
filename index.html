@@ -3,479 +3,375 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Epic Gift</title>
+  <title>Epic Gift - Rocket</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0c10;
-      --surface: #14161d;
-      --surface-2: #1c1f29;
-      --surface-3: #262a37;
+      --bg: #0e1017;
+      --surface: #171a24;
+      --surface-2: #202433;
       --border: rgba(255, 255, 255, 0.08);
       --text: #ffffff;
-      --muted: #8f96a8;
-      --purple: #7c3aed;
-      --purple-2: #a855f7;
-      --cyan: #22d3ee;
-      --ton: #29b6f6;
-      --green: #22c55e;
-      --red: #ef4444;
-      --gold: #fbbf24;
+      --muted: #7e879c;
+      --cyan: #00d2ff;
+      --blue-btn: #0088ff;
+      --green-btn: #00c853;
+      --red: #ff3b30;
+      --gold: #ffcc00;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, sans-serif;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.16), transparent 55%), var(--bg);
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding-bottom: 76px;
-      overflow-x: hidden;
+      padding-bottom: 65px;
     }
 
-    /* Top Header */
-    .top-header {
+    /* Top Bar */
+    .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 14px 8px;
-      gap: 10px;
+      padding: 10px 14px;
     }
 
-    .profile-chip {
+    .brand-box {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .wallet-chip {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 4px 10px 4px 4px;
-      max-width: 145px;
-    }
-
-    .avatar-img {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      padding: 5px 12px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 13px;
-      color: #fff;
-      flex-shrink: 0;
-    }
-
-    .profile-name {
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-title {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      color: #fff;
-    }
-
-    .wallet-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 5px 4px 10px;
-    }
-
-    .balance-sub {
-      font-size: 10px;
-      color: var(--muted);
-      line-height: 1;
-    }
-
-    .balance-main {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 13px;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-
-    .deposit-pill {
-      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-      border: none;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 7px 12px;
-      border-radius: 12px;
-      cursor: pointer;
-    }
-
-    /* Live Ticker Strip */
-    .live-strip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px 10px;
-      overflow: hidden;
-    }
-
-    .live-badge {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #fff;
-      flex-shrink: 0;
-    }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-      animation: pulseDot 1.3s infinite;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.35); opacity: 0.65; }
-    }
-
-    .ticker-track {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .ticker-track::-webkit-scrollbar { display: none; }
-
-    .ticker-item {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      animation: popIn 0.25s ease;
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.8); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .page {
-      display: none;
-      flex-direction: column;
-      padding: 0 14px;
-      gap: 12px;
-      flex: 1;
-    }
-
-    .page.active {
-      display: flex;
-    }
-
-    /* Hero Rocket Card (Matching Video Style) */
-    .rocket-hero {
-      position: relative;
-      border-radius: 22px;
-      padding: 18px 16px;
-      min-height: 122px;
-      background:
-        radial-gradient(circle at 82% 50%, rgba(168, 85, 247, 0.35), transparent 55%),
-        linear-gradient(125deg, #1d2654 0%, #2b1d5e 55%, #3b1d6e 100%);
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      overflow: hidden;
-      cursor: pointer;
-      transition: transform 0.14s ease;
-    }
-
-    .rocket-hero:active {
-      transform: scale(0.985);
-    }
-
-    .hot-tag {
-      display: inline-block;
-      background: #ef4444;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 8px;
-      margin-bottom: 6px;
-      letter-spacing: 0.4px;
-    }
-
-    .hero-title {
-      font-size: 24px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .hero-sub {
-      font-size: 12px;
-      color: #d8b4fe;
-      margin-top: 3px;
-      font-weight: 600;
-    }
-
-    .float-mult {
-      position: absolute;
-      padding: 3px 7px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 800;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #67e8f9;
-      animation: floatBadge 2.6s ease-in-out infinite alternate;
-    }
-
-    @keyframes floatBadge {
-      from { transform: translateY(-4px); }
-      to { transform: translateY(4px); }
-    }
-
-    /* PVP Banner */
-    .pvp-banner {
-      border-radius: 20px;
-      padding: 15px 16px;
-      background: linear-gradient(120deg, #b45309 0%, #7c2d12 52%, #1e3a8a 100%);
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-    }
-
-    /* Play Hub */
-    .hub-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 14px;
-    }
-
-    .hub-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      font-weight: 800;
-      font-size: 15px;
-    }
-
-    .new-pill {
-      background: #22c55e;
-      color: #052e16;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 7px;
-    }
-
-    .mini-games-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .mini-box {
-      border-radius: 16px;
-      padding: 12px 8px;
-      min-height: 98px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
       gap: 6px;
       font-weight: 800;
       font-size: 13px;
-      cursor: pointer;
     }
 
-    /* Free 24 Row */
-    .free-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .free-card {
-      background: linear-gradient(160deg, #27233a, #151722);
-      border: 1px solid rgba(251, 191, 36, 0.25);
-      border-radius: 18px;
-      padding: 12px;
+    /* History Multipliers */
+    .history-strip {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
+      gap: 6px;
+      padding: 4px 14px 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .history-strip::-webkit-scrollbar { display: none; }
 
-    .free-tag {
-      background: #f59e0b;
-      color: #111827;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 2px 9px;
-      border-radius: 999px;
+    .hist-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--cyan);
+      flex-shrink: 0;
     }
+    .hist-pill.red { color: var(--red); }
+    .hist-pill.gold { color: var(--gold); }
 
-    /* Active Crash Arena inside Home */
-    .arena-panel {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
+    /* Arena / Stage */
+    .arena-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
+      margin: 0 14px;
       padding: 12px;
-    }
-
-    .arena-panel.open {
       display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .stage-box {
+    .stage-area {
       position: relative;
-      height: 210px;
+      height: 190px;
+      background: #090a0e;
       border-radius: 16px;
-      background: #0d0f15;
-      border: 1px solid var(--border);
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    canvas#crashCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    .mult-readout {
-      position: absolute;
-      top: 10px;
-      left: 12px;
-      z-index: 4;
-      font-size: 28px;
-      font-weight: 900;
-    }
-
-    .mult-readout.red { color: var(--red); }
-    .mult-readout.gold { color: var(--gold); }
-
-    .nft-drop-box {
-      position: absolute;
-      top: 10px;
-      right: 12px;
-      z-index: 4;
-      display: none;
-      align-items: center;
-      gap: 7px;
-      background: rgba(20, 22, 29, 0.9);
-      border: 1px solid rgba(251, 191, 36, 0.6);
-      border-radius: 12px;
-      padding: 5px 9px;
-    }
-
-    .rocket-sprite {
-      position: absolute;
-      z-index: 5;
-      width: 48px;
-      height: 48px;
-      transform: translate(-50%, -50%);
-      display: none;
-    }
-
-    .cd-circle {
-      z-index: 4;
-      font-size: 34px;
-      font-weight: 900;
-      color: var(--green);
-      background: rgba(34, 197, 94, 0.12);
-      border: 2px solid var(--green);
-      width: 74px;
-      height: 74px;
-      border-radius: 50%;
+    /* Countdown Ring */
+    .cd-wrapper {
+      position: relative;
+      width: 90px;
+      height: 90px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-
-    .action-btn {
-      width: 100%;
-      height: 46px;
-      border: none;
-      border-radius: 13px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
+    .cd-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+    .cd-svg circle {
+      fill: none;
+      stroke-width: 6;
+    }
+    .cd-bg { stroke: rgba(255,255,255,0.06); }
+    .cd-progress {
+      stroke: var(--cyan);
+      stroke-dasharray: 251;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear;
+    }
+    .cd-number {
+      font-size: 32px;
+      font-weight: 900;
     }
 
-    .btn-blue { background: #2563eb; color: #fff; }
-    .btn-green { background: var(--green); color: #052e16; }
-    .btn-gray { background: var(--surface-3); color: var(--muted); }
+    /* Rocket Animation Container */
+    .rocket-anim-box {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
 
-    .player-card {
-      background: var(--surface-2);
+    .mult-display {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      z-index: 2;
+    }
+    .mult-display.red { color: var(--red); }
+
+    .rocket-icon {
+      width: 60px;
+      height: 60px;
+      margin-top: 10px;
+      transition: transform 0.1s linear;
+    }
+
+    /* Progress bar below stage */
+    .smooth-progress-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .smooth-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00d2ff, #00c853);
+      transition: width 0.1s linear;
+    }
+
+    /* Action Button */
+    .main-btn {
+      width: 100%;
+      height: 48px;
+      border: none;
       border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .main-btn:active { transform: scale(0.98); }
+    .btn-place { background: var(--blue-btn); color: #fff; }
+    .btn-cashout { background: var(--green-btn); color: #fff; }
+    .btn-wait { background: var(--surface-2); color: var(--muted); cursor: not-allowed; }
+
+    /* Live Players List */
+    .players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .player-row {
+      background: var(--surface-2);
+      border-radius: 12px;
       padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .player-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #000;
+    }
 
-    /* Bottom Navigation */
+    /* Bet Modal (BottomSheet) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      background: #141722;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: slideUp 0.25s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .tab-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #0a0b10;
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .tab-btn {
+      padding: 8px;
+      text-align: center;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #8b5cf6;
+      color: #fff;
+    }
+
+    .input-box {
+      background: #1c202d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .input-box input {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      width: 100%;
+      outline: none;
+    }
+
+    /* Reward Modal */
+    .reward-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .reward-modal.active { display: flex; }
+
+    .reward-card {
+      background: #191c28;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 320px;
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .reward-icon {
+      width: 80px;
+      height: 80px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+    }
+    .reward-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+    .btn-sub {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Bottom Nav */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 66px;
+      height: 60px;
       background: #101218;
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      z-index: 30;
+      z-index: 50;
     }
-
-    .nav-btn {
+    .nav-item {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -484,613 +380,266 @@
       color: var(--muted);
       font-size: 10px;
       font-weight: 700;
-      cursor: pointer;
     }
-
-    .nav-btn.active {
-      color: var(--purple-2);
-    }
-
-    .section-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-    }
+    .nav-item.active { color: var(--cyan); }
   </style>
 </head>
 <body>
 
-  <!-- Top Bar -->
-  <div class="top-header">
-    <div class="profile-chip">
-      <div id="userAvatarBox" class="avatar-img">U</div>
-      <div id="userNameText" class="profile-name">Player</div>
+  <!-- Top Header -->
+  <div class="top-bar">
+    <div class="brand-box">
+      <span>🎁 Epic Gift</span>
+    </div>
+    <div class="wallet-chip">
+      <span style="color:var(--cyan);">💎</span>
+      <span id="balDisplay">200.000</span>
+    </div>
+  </div>
+
+  <!-- Multiplier History -->
+  <div class="history-strip" id="historyStrip">
+    <div class="hist-pill">1.04x</div>
+    <div class="hist-pill red">1.01x</div>
+    <div class="hist-pill">1.18x</div>
+    <div class="hist-pill red">1.03x</div>
+    <div class="hist-pill gold">1.42x</div>
+  </div>
+
+  <!-- Arena Container -->
+  <div class="arena-card">
+    <div class="stage-area">
+      <!-- Countdown Ring -->
+      <div class="cd-wrapper" id="cdWrapper">
+        <svg class="cd-svg" viewBox="0 0 90 90">
+          <circle class="cd-bg" cx="45" cy="45" r="40" />
+          <circle class="cd-progress" id="cdRing" cx="45" cy="45" r="40" />
+        </svg>
+        <div class="cd-number" id="cdText">5</div>
+      </div>
+
+      <!-- Flying Rocket & Multiplier -->
+      <div class="rocket-anim-box" id="animBox">
+        <div class="mult-display" id="multText">1.00x</div>
+        <div class="rocket-icon" id="rocketIcon">🚀</div>
+      </div>
     </div>
 
-    <div class="brand-title">Epic Gift</div>
+    <!-- Progress Line -->
+    <div class="smooth-progress-bar">
+      <div class="smooth-progress-fill" id="progressFill"></div>
+    </div>
 
-    <div class="wallet-bar">
+    <!-- Main Dynamic Action Button -->
+    <button class="main-btn btn-place" id="mainActionBtn" onclick="handleMainAction()">Place Bet</button>
+
+    <!-- Active Players -->
+    <div class="players-list" id="playersList"></div>
+  </div>
+
+  <!-- Bet Selection Bottom Sheet -->
+  <div class="modal-overlay" id="betModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span>Place bet</span>
+        <span style="cursor:pointer; color:var(--muted);" onclick="closeBetModal()">✕</span>
+      </div>
+
+      <div class="tab-selector">
+        <div class="tab-btn">Gifts</div>
+        <div class="tab-btn active">TON</div>
+      </div>
+
       <div>
-        <div class="balance-sub">Your balance</div>
-        <div class="balance-main">
-          <span style="color:var(--ton);">💎</span>
-          <span id="balDisplay">0.000</span>
-        </div>
+        <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">Available balance</div>
+        <div style="font-weight:800; font-size:16px;">200.000 💎</div>
       </div>
-      <button class="deposit-pill" onclick="closeApp()">Deposit</button>
+
+      <div class="input-box">
+        <input type="number" id="betAmountInput" value="10" />
+        <span>💎</span>
+      </div>
+
+      <button class="main-btn btn-place" id="confirmBetBtn" onclick="confirmBet()">Place 10.00 TON Bet</button>
     </div>
   </div>
 
-  <!-- Live Strip -->
-  <div class="live-strip">
-    <div class="live-badge">
-      <span>Live</span>
-      <span class="live-dot"></span>
-    </div>
-    <div class="ticker-track" id="liveTicker"></div>
-  </div>
-
-  <!-- HOME TAB -->
-  <div class="page active" id="page-home">
-    <!-- Rocket Hero Card -->
-    <div class="rocket-hero" onclick="toggleCrashArena()">
-      <span class="float-mult" style="top:12px; right:105px;">x4.28</span>
-      <span class="float-mult" style="bottom:14px; right:95px; animation-delay:0.8s;">x5.31</span>
-      <div>
-        <div class="hot-tag">HOT</div>
-        <div class="hero-title">🚀 ROCKET</div>
-        <div class="hero-sub">Tap to launch • NFTs at 5.00x+ • Up to 500x+</div>
-      </div>
-      <div id="heroRocketSvg"></div>
-    </div>
-
-    <!-- Active Crash Arena (Opens smoothly when tapping ROCKET) -->
-    <div class="arena-panel open" id="arenaPanel">
-      <div class="stage-box" id="stageBox">
-        <canvas id="crashCanvas"></canvas>
-        <div class="mult-readout" id="multReadout">1.00x</div>
-        <div class="nft-drop-box" id="nftDropBox">
-          <div id="nftDropArt"></div>
-          <div>
-            <div id="nftDropTitle" style="font-size:11px;font-weight:800;color:#fde68a;">NFT</div>
-            <div id="nftDropPrice" style="font-size:10px;font-weight:700;color:var(--ton);">5.00 TON</div>
-          </div>
-        </div>
-        <div class="cd-circle" id="cdCircle">5</div>
-        <div class="rocket-sprite" id="rocketSprite"></div>
-      </div>
-
-      <div style="display:flex; gap:8px;">
-        <input type="number" id="betInput" step="0.1" min="0.1" value="0.5"
-          style="width:105px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; color:#fff; text-align:center; font-weight:800; font-size:14px;" />
-        <button class="action-btn btn-blue" id="playActionBtn" onclick="onActionClick()">Place Bet</button>
-      </div>
-
-      <div id="liveParticipants"></div>
-    </div>
-
-    <!-- PVP Banner -->
-    <div class="pvp-banner" onclick="toggleCrashArena()">
-      <div>
-        <div style="font-weight:900; font-size:16px;">⚔️ PVP HUB</div>
-        <div style="font-size:11px; color:#fde68a; margin-top:2px;">SOLO & TEAM Battles</div>
-      </div>
-      <div style="background:rgba(0,0,0,0.35); padding:6px 10px; border-radius:12px; font-weight:800; font-size:12px;">
-        32.7%
-      </div>
-    </div>
-
-    <!-- Play Hub -->
-    <div class="hub-card">
-      <div class="hub-head">
-        <span>PLAY HUB</span>
-        <span class="new-pill">NEW</span>
-      </div>
-      <div class="mini-games-row">
-        <div class="mini-box" style="background:linear-gradient(150deg,#2563eb,#1e1b4b);" onclick="toggleCrashArena()">
-          <span>⚡</span>
-          <span>Upgrade</span>
-        </div>
-        <div class="mini-box" style="background:linear-gradient(150deg,#7c3aed,#311042);" onclick="toggleCrashArena()">
-          <span>🎯</span>
-          <span>Plinko</span>
-        </div>
-        <div class="mini-box" style="background:linear-gradient(150deg,#059669,#064e3b);" onclick="toggleCrashArena()">
-          <span>💣</span>
-          <span>Mines</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Free 24 Row -->
-    <div class="free-row">
-      <div class="free-card" onclick="closeApp()">
-        <span class="free-tag">FREE 24</span>
-        <div style="font-size:28px;">🔗</div>
-        <div style="font-size:12px; font-weight:800;">Gift Link</div>
-      </div>
-      <div class="free-card" onclick="closeApp()">
-        <span class="free-tag">FREE 24</span>
-        <div style="font-size:28px;">🎁</div>
-        <div style="font-size:12px; font-weight:800;">Daily Drop</div>
+  <!-- Reward Modal -->
+  <div class="reward-modal" id="rewardModal">
+    <div class="reward-card">
+      <div style="font-size:12px; color:var(--muted);">Rocket Reward!</div>
+      <div class="reward-icon">✒️</div>
+      <div style="font-size:18px; font-weight:900;">Fine Pen</div>
+      <div style="color:var(--cyan); font-weight:800; font-size:14px;">13.60 💎</div>
+      
+      <button class="main-btn btn-place" onclick="closeRewardModal()">Place bet in rocket</button>
+      
+      <div class="reward-btns">
+        <button class="btn-sub" onclick="closeRewardModal()">$ Sell</button>
+        <button class="btn-sub" onclick="closeRewardModal()">Keep</button>
       </div>
     </div>
   </div>
 
-  <!-- BACKPACK TAB -->
-  <div class="page" id="page-backpack">
-    <div class="section-box">
-      <h3 style="margin-bottom:10px;">🎒 Unlocked NFT Collectibles (5.00x+)</h3>
-      <div id="backpackList" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"></div>
-    </div>
-  </div>
-
-  <!-- INVITE TAB -->
-  <div class="page" id="page-invite">
-    <div class="section-box" style="text-align:center; padding:22px;">
-      <h3>👥 Invite Friends</h3>
-      <p style="color:var(--muted); font-size:12px; margin:8px 0 14px;">
-        Use your referral link inside the Telegram bot to earn TON bonuses.
-      </p>
-      <button class="action-btn btn-blue" onclick="closeApp()">Open in Bot</button>
-    </div>
-  </div>
-
-  <!-- LEADERBOARD TAB -->
-  <div class="page" id="page-leaderboard">
-    <div class="section-box">
-      <h3 style="margin-bottom:10px;">🏆 Player Profile</h3>
-      <div id="leaderBox"></div>
-    </div>
-  </div>
-
-  <!-- EARN TAB -->
-  <div class="page" id="page-earn">
-    <div class="section-box">
-      <h3 style="margin-bottom:8px;">💎 Rewards & Multipliers</h3>
-      <p style="color:var(--muted); font-size:12px; line-height:1.7;">
-        • Under <b>5.00x</b>: Pure TON payout.<br />
-        • <b>5.00x and above</b>: Illustrated NFT rewards scaling up to <b>500x+</b>.
-      </p>
-    </div>
-  </div>
-
-  <!-- Bottom Nav -->
+  <!-- Bottom Navigation -->
   <div class="bottom-nav">
-    <div class="nav-btn" onclick="switchPage('backpack', this)">
-      <div>🎒</div>
-      <div>Backpack</div>
-    </div>
-    <div class="nav-btn" onclick="switchPage('invite', this)">
-      <div>👥</div>
-      <div>Invite</div>
-    </div>
-    <div class="nav-btn active" onclick="switchPage('home', this)">
-      <div>🏠</div>
-      <div>Home</div>
-    </div>
-    <div class="nav-btn" onclick="switchPage('leaderboard', this)">
-      <div>🏆</div>
-      <div>Leaderboard</div>
-    </div>
-    <div class="nav-btn" onclick="switchPage('earn', this)">
-      <div>🪙</div>
-      <div>Earn</div>
-    </div>
+    <div class="nav-item">🎒 Backpack</div>
+    <div class="nav-item">👥 Invite</div>
+    <div class="nav-item active">🏠 Home</div>
+    <div class="nav-item">🏆 Leaderboard</div>
+    <div class="nav-item">🪙 Earn</div>
   </div>
 
   <script>
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    const params = new URLSearchParams(window.location.search);
+    let balance = 200.00;
+    let phase = "COUNTDOWN"; // COUNTDOWN | FLYING | CRASHED
+    let betAmount = 0;
+    let hasPlacedBet = false;
+    let currentMult = 1.00;
+    let crashTarget = 1.80;
+    let timer = null;
+    let rafId = null;
+    let startTime = 0;
 
-    let playerName = "Player";
-    let playerPhoto = "";
-    let uid = params.get("uid") || "";
+    const cdRing = document.getElementById("cdRing");
+    const cdText = document.getElementById("cdText");
+    const cdWrapper = document.getElementById("cdWrapper");
+    const animBox = document.getElementById("animBox");
+    const multText = document.getElementById("multText");
+    const rocketIcon = document.getElementById("rocketIcon");
+    const mainActionBtn = document.getElementById("mainActionBtn");
+    const progressFill = document.getElementById("progressFill");
 
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if (u) {
-        playerName = [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || "Player";
-        playerPhoto = u.photo_url || "";
-        uid = u.id || uid;
-      }
-    }
-
-    let balance = params.has("bal") ? parseFloat(params.get("bal")) : 0.0;
-    if (isNaN(balance)) balance = 0.0;
-
-    function renderProfile() {
-      document.getElementById("userNameText").textContent = playerName;
-      const box = document.getElementById("userAvatarBox");
-      if (playerPhoto) {
-        box.innerHTML = `<img src="${playerPhoto}" alt="${playerName}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
-      } else {
-        box.textContent = playerName.slice(0, 1).toUpperCase();
-      }
+    function updateBalance(val) {
+      balance = val;
       document.getElementById("balDisplay").textContent = balance.toFixed(3);
     }
 
-    function nftSvg(idx, size = 34) {
-      const colors = [
-        ["#3b82f6", "#1d4ed8", "#fde047"],
-        ["#a855f7", "#6d28d9", "#5eead4"],
-        ["#22c55e", "#15803d", "#fef08a"],
-        ["#f59e0b", "#b45309", "#fef3c7"],
-        ["#ec4899", "#be185d", "#67e8f9"]
-      ];
-      const [c1, c2, acc] = colors[idx] || colors[0];
-      return `
-        <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
-          <defs>
-            <linearGradient id="ng${idx}" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="${c1}"/>
-              <stop offset="100%" stop-color="${c2}"/>
-            </linearGradient>
-          </defs>
-          <rect x="8" y="8" width="48" height="48" rx="14" fill="url(#ng${idx})" stroke="${acc}" stroke-width="2.5"/>
-          <polygon points="32,16 46,32 32,48 18,32" fill="#ffffff" opacity="0.28"/>
-          <circle cx="32" cy="32" r="9" fill="${acc}"/>
-        </svg>
-      `;
+    function openBetModal() {
+      if (phase === "FLYING" && hasPlacedBet) return;
+      document.getElementById("betModal").classList.add("active");
     }
 
-    function rocketSvg(crashed = false) {
-      if (crashed) {
-        return `
-          <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
-            <path d="M32 7L38 22L54 17L43 30L56 39L41 42L46 57L32 45L18 57L23 42L8 39L21 30L10 17L26 22L32 7Z" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/>
-            <circle cx="32" cy="33" r="8" fill="#fef08a"/>
-          </svg>
-        `;
-      }
-      return `
-        <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
-          <defs>
-            <linearGradient id="rb" x1="14" y1="10" x2="50" y2="48" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#f0f9ff"/>
-              <stop offset="55%" stop-color="#38bdf8"/>
-              <stop offset="100%" stop-color="#7c3aed"/>
-            </linearGradient>
-          </defs>
-          <path d="M18 44C15 50 17 56 22 58C25 54 25 49 23 44" fill="#fbbf24"/>
-          <path d="M45 10C49 22 43 36 30 44L20 34C28 22 42 14 45 10Z" fill="url(#rb)" stroke="#bae6fd" stroke-width="1.5"/>
-          <circle cx="35" cy="24" r="5" fill="#0f172a" stroke="#67e8f9" stroke-width="2"/>
-        </svg>
-      `;
+    function closeBetModal() {
+      document.getElementById("betModal").classList.remove("active");
     }
 
-    document.getElementById("heroRocketSvg").innerHTML = rocketSvg(false);
-
-    // Animated Live Strip
-    const tickerItems = [
-      nftSvg(0, 24),
-      nftSvg(1, 24),
-      `<span style="font-size:11px;font-weight:900;color:#22c55e;">x3.4</span>`,
-      nftSvg(2, 24),
-      nftSvg(3, 24),
-      `<span style="font-size:11px;font-weight:900;color:#fbbf24;">x12.0</span>`,
-      nftSvg(4, 24)
-    ];
-
-    function renderTicker() {
-      const track = document.getElementById("liveTicker");
-      track.innerHTML = tickerItems.map(x => `<div class="ticker-item">${x}</div>`).join("");
+    function confirmBet() {
+      const inputVal = parseFloat(document.getElementById("betAmountInput").value);
+      if (isNaN(inputVal) || inputVal <= 0 || inputVal > balance) return;
+      
+      betAmount = inputVal;
+      hasPlacedBet = true;
+      updateBalance(balance - betAmount);
+      closeBetModal();
+      updateUI();
     }
 
-    setInterval(() => {
-      tickerItems.push(tickerItems.shift());
-      renderTicker();
-    }, 1100);
-
-    // Crash State
-    const NFT_TIERS = [
-      { idx: 0, minMult: 5.0, name: "Chrono Cube" },
-      { idx: 1, minMult: 15.0, name: "Ether Vial" },
-      { idx: 2, minMult: 50.0, name: "Emerald Relic" },
-      { idx: 3, minMult: 150.0, name: "Solar Crown" },
-      { idx: 4, minMult: 400.0, name: "Astral Prism" }
-    ];
-
-    function getNftAt(mult) {
-      if (mult < 5.0) return null;
-      let chosen = NFT_TIERS[0];
-      for (const t of NFT_TIERS) {
-        if (mult >= t.minMult) chosen = t;
-      }
-      return { idx: chosen.idx, name: chosen.name, price: Number((mult * 0.25).toFixed(2)) };
-    }
-
-    let phase = "COUNTDOWN";
-    let mult = 1.0;
-    let crashAt = 1.6;
-    let activeBet = 0;
-    let cashedOut = false;
-    let trail = [];
-    let unlockedGifts = [];
-    let timer = null;
-
-    const canvas = document.getElementById("crashCanvas");
-    const ctx = canvas.getContext("2d");
-
-    function fitCanvas() {
-      const box = document.getElementById("stageBox");
-      canvas.width = box.clientWidth;
-      canvas.height = box.clientHeight;
-    }
-
-    function drawTrail(isRed) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (trail.length < 2) return;
-      ctx.beginPath();
-      ctx.moveTo(trail[0].x, trail[0].y);
-      for (let i = 1; i < trail.length; i++) {
-        ctx.lineTo(trail[i].x, trail[i].y);
-      }
-      ctx.strokeStyle = isRed ? "#ef4444" : (mult >= 5.0 ? "#fbbf24" : "#22d3ee");
-      ctx.lineWidth = 3.5;
-      ctx.lineCap = "round";
-      ctx.stroke();
-    }
-
-    function renderPlayers() {
-      const wrap = document.getElementById("liveParticipants");
-      if (activeBet <= 0) {
-        wrap.innerHTML = "";
-        return;
-      }
-      const curM = cashedOut ? mult : (phase === "FLYING" ? mult : 1.0);
-      const val = (activeBet * curM).toFixed(4);
-      const avatarHtml = playerPhoto
-        ? `<img src="${playerPhoto}" style="width:34px;height:34px;border-radius:10px;object-fit:cover;" />`
-        : `<div class="avatar-img" style="border-radius:10px;">${playerName.slice(0, 1).toUpperCase()}</div>`;
-
-      wrap.innerHTML = `
-        <div class="player-card">
-          <div style="display:flex;align-items:center;gap:10px;">
-            ${avatarHtml}
-            <div>
-              <div style="font-size:13px;font-weight:800;">${playerName}</div>
-              <div style="font-size:11px;color:var(--muted);">Bet ${activeBet.toFixed(2)} TON • <b style="color:var(--cyan);">x${curM.toFixed(2)}</b></div>
-            </div>
-          </div>
-          <div style="font-size:13px;font-weight:800;color:var(--green);">${val} TON</div>
-        </div>
-      `;
-    }
-
-    function updatePlayBtn() {
-      const btn = document.getElementById("playActionBtn");
-      if (phase === "FLYING" && activeBet > 0 && !cashedOut) {
-        btn.className = "action-btn btn-green";
-        btn.textContent = `Cash Out (${(activeBet * mult).toFixed(4)})`;
-      } else if (phase === "COUNTDOWN" && activeBet > 0) {
-        btn.className = "action-btn btn-gray";
-        btn.textContent = "Waiting...";
-      } else {
-        btn.className = "action-btn btn-blue";
-        btn.textContent = "Place Bet";
+    function handleMainAction() {
+      if (phase === "COUNTDOWN" || phase === "CRASHED") {
+        openBetModal();
+      } else if (phase === "FLYING" && hasPlacedBet) {
+        // Cash Out
+        const payout = betAmount * currentMult;
+        updateBalance(balance + payout);
+        hasPlacedBet = false;
+        document.getElementById("rewardModal").classList.add("active");
+        updateUI();
       }
     }
 
-    function genCrashTarget() {
-      const r = Math.random();
-      if (r < 0.28) return Number((1.01 + Math.random() * 0.35).toFixed(2));
-      if (r < 0.82) return Number((1.36 + Math.random() * 3.64).toFixed(2));
-      if (r < 0.975) return Number((5.0 + Math.random() * 45.0).toFixed(2));
-      if (r < 0.996) return Number((50.0 + Math.random() * 200.0).toFixed(2));
-      return Number((250.0 + Math.random() * 450.0).toFixed(2));
+    function closeRewardModal() {
+      document.getElementById("rewardModal").classList.remove("active");
     }
 
-    function startRoundCountdown() {
-      clearInterval(timer);
+    function updateUI() {
+      if (phase === "COUNTDOWN") {
+        cdWrapper.style.display = "flex";
+        animBox.style.display = "none";
+        progressFill.style.width = "0%";
+        if (hasPlacedBet) {
+          mainActionBtn.className = "main-btn btn-wait";
+          mainActionBtn.textContent = "Waiting...";
+        } else {
+          mainActionBtn.className = "main-btn btn-place";
+          mainActionBtn.textContent = "Place Bet";
+        }
+      } else if (phase === "FLYING") {
+        cdWrapper.style.display = "none";
+        animBox.style.display = "flex";
+        if (hasPlacedBet) {
+          mainActionBtn.className = "main-btn btn-cashout";
+          mainActionBtn.textContent = `Cash Out (${(betAmount * currentMult).toFixed(2)})`;
+        } else {
+          mainActionBtn.className = "main-btn btn-place";
+          mainActionBtn.textContent = "Place Bet";
+        }
+      } else if (phase === "CRASHED") {
+        multText.className = "mult-display red";
+        if (hasPlacedBet) {
+          hasPlacedBet = false;
+        }
+        mainActionBtn.className = "main-btn btn-place";
+        mainActionBtn.textContent = "Place Bet";
+      }
+    }
+
+    function startCountdown() {
       phase = "COUNTDOWN";
-      cashedOut = false;
-      trail = [];
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      document.getElementById("cdCircle").style.display = "flex";
-      document.getElementById("rocketSprite").style.display = "none";
-      document.getElementById("multReadout").style.display = "none";
-      document.getElementById("nftDropBox").style.display = "none";
-
-      updatePlayBtn();
-      renderPlayers();
-
+      updateUI();
       let left = 5;
-      document.getElementById("cdCircle").textContent = left;
+      cdText.textContent = left;
+      const totalCircumference = 251;
 
       timer = setInterval(() => {
         left--;
-        if (left > 0) {
-          document.getElementById("cdCircle").textContent = left;
-        } else {
+        cdText.textContent = left;
+        const offset = totalCircumference - (left / 5) * totalCircumference;
+        cdRing.style.strokeDashoffset = offset;
+
+        if (left <= 0) {
           clearInterval(timer);
-          startRoundFlight();
+          startFlight();
         }
       }, 1000);
     }
 
-    function startRoundFlight() {
-      fitCanvas();
+    function startFlight() {
       phase = "FLYING";
-      mult = 1.0;
-      crashAt = genCrashTarget();
-      trail = [];
+      currentMult = 1.00;
+      crashTarget = (1.05 + Math.random() * 2.5).toFixed(2);
+      multText.className = "mult-display";
+      startTime = performance.now();
+      updateUI();
 
-      document.getElementById("cdCircle").style.display = "none";
-      const ro = document.getElementById("multReadout");
-      const sp = document.getElementById("rocketSprite");
-
-      ro.style.display = "block";
-      ro.className = "mult-readout";
-      ro.textContent = "1.00x";
-
-      sp.style.display = "block";
-      sp.innerHTML = rocketSvg(false);
-
-      updatePlayBtn();
-      const t0 = performance.now();
-
-      timer = setInterval(() => {
-        const sec = (performance.now() - t0) / 1000;
-        mult = Number((1 + Math.pow(sec * 0.72, 1.85)).toFixed(2));
-
-        const p = Math.min(sec / 7.5, 1);
-        const x = 30 + p * (canvas.width - 70);
-        const y = (canvas.height - 30) - Math.pow(p, 0.78) * (canvas.height - 84);
-
-        sp.style.left = `${x}px`;
-        sp.style.top = `${y}px`;
-        sp.style.transform = "translate(-50%, -50%) rotate(-16deg)";
-
-        trail.push({ x, y: y + 14 });
-        if (trail.length > 80) trail.shift();
-
-        ro.textContent = `${mult.toFixed(2)}x`;
-
-        const nft = getNftAt(mult);
-        const dropBox = document.getElementById("nftDropBox");
-        if (nft) {
-          ro.classList.add("gold");
-          dropBox.style.display = "flex";
-          document.getElementById("nftDropArt").innerHTML = nftSvg(nft.idx, 28);
-          document.getElementById("nftDropTitle").textContent = nft.name;
-          document.getElementById("nftDropPrice").textContent = `~${nft.price.toFixed(2)} TON`;
-        } else {
-          ro.classList.remove("gold");
-          dropBox.style.display = "none";
+      function step(now) {
+        const elapsed = (now - startTime) / 1000;
+        currentMult = Number((1 + Math.pow(elapsed * 0.5, 1.6)).toFixed(2));
+        
+        multText.textContent = `${currentMult.toFixed(2)}x`;
+        progressFill.style.width = `${Math.min((currentMult / crashTarget) * 100, 100)}%`;
+        
+        if (hasPlacedBet) {
+          mainActionBtn.textContent = `Cash Out (${(betAmount * currentMult).toFixed(2)})`;
         }
 
-        drawTrail(false);
-        renderPlayers();
-        updatePlayBtn();
-
-        if (mult >= crashAt) {
-          clearInterval(timer);
+        if (currentMult >= crashTarget) {
           onCrash();
+        } else {
+          rafId = requestAnimationFrame(step);
         }
-      }, 55);
-    }
-
-    function onActionClick() {
-      if (phase === "FLYING" && activeBet > 0 && !cashedOut) {
-        cashedOut = true;
-        const payout = Number((activeBet * mult).toFixed(4));
-        balance = Number((balance + payout).toFixed(4));
-        renderProfile();
-
-        const nft = getNftAt(mult);
-        if (nft) {
-          unlockedGifts.push({ ...nft, at: mult.toFixed(2) });
-        }
-
-        if (tg) {
-          tg.sendData(JSON.stringify({
-            action: "cashout",
-            bet: activeBet,
-            multiplier: mult,
-            payout: payout,
-            nft: nft ? nft.name : null
-          }));
-        }
-
-        activeBet = 0;
-        updatePlayBtn();
-        renderPlayers();
-        return;
       }
-
-      if (activeBet > 0) return;
-
-      const amt = parseFloat(document.getElementById("betInput").value);
-      if (isNaN(amt) || amt <= 0 || amt > balance) {
-        alert("Insufficient TON balance! Deposit or use /add in bot.");
-        return;
-      }
-
-      balance = Number((balance - amt).toFixed(4));
-      activeBet = amt;
-      renderProfile();
-      updatePlayBtn();
-      renderPlayers();
+      rafId = requestAnimationFrame(step);
     }
 
     function onCrash() {
       phase = "CRASHED";
-      const ro = document.getElementById("multReadout");
-      const sp = document.getElementById("rocketSprite");
-
-      ro.className = "mult-readout red";
-      ro.textContent = `${crashAt.toFixed(2)}x`;
-      document.getElementById("nftDropBox").style.display = "none";
-
-      sp.innerHTML = rocketSvg(true);
-      drawTrail(true);
-
-      if (activeBet > 0 && !cashedOut) {
-        if (tg) {
-          tg.sendData(JSON.stringify({
-            action: "crash",
-            bet: activeBet,
-            crash_at: crashAt
-          }));
-        }
-        activeBet = 0;
-      }
-
-      updatePlayBtn();
-      renderPlayers();
-      setTimeout(startRoundCountdown, 2300);
+      multText.textContent = `${crashTarget}x`;
+      updateUI();
+      setTimeout(startCountdown, 2500);
     }
 
-    function toggleCrashArena() {
-      document.getElementById("arenaPanel").classList.add("open");
-      fitCanvas();
-    }
-
-    function switchPage(page, el) {
-      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      document.getElementById(`page-${page}`).classList.add("active");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      el.classList.add("active");
-
-      if (page === "backpack") {
-        const list = document.getElementById("backpackList");
-        if (!unlockedGifts.length) {
-          list.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:16px;">Cash out at 5.00x+ to collect NFT rewards.</div>`;
-        } else {
-          list.innerHTML = unlockedGifts.map(g => `
-            <div style="background:var(--surface-2);padding:12px;border-radius:14px;text-align:center;">
-              ${nftSvg(g.idx, 42)}
-              <div style="font-size:12px;font-weight:800;margin-top:6px;">${g.name}</div>
-              <div style="font-size:11px;color:var(--gold);">At ${g.at}x</div>
-            </div>
-          `).join("");
-        }
-      }
-
-      if (page === "leaderboard") {
-        document.getElementById("leaderBox").innerHTML = `
-          <div class="player-card">
-            <div><b>#1</b> ${playerName} ${uid ? `(ID: ${uid})` : ""}</div>
-            <div style="font-weight:800;color:var(--ton);">💎 ${balance.toFixed(4)}</div>
-          </div>
-        `;
-      }
-    }
-
-    function closeApp() {
-      if (tg) tg.close();
-    }
-
-    window.addEventListener("resize", fitCanvas);
-    renderProfile();
-    renderTicker();
-    fitCanvas();
-    startRoundCountdown();
+    startCountdown();
   </script>
 </body>
 </html>
