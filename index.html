@@ -1,1 +1,510 @@
-<h1>Epic Gift Crash Game</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Epic Gift — TON Crash</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #07090f;
+      --card: #101522;
+      --card-2: #161d30;
+      --accent: #00e5ff;
+      --accent-2: #7c4dff;
+      --green: #00e676;
+      --red: #ff3d57;
+      --text: #f3f6ff;
+      --muted: #8b95b2;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #131c36 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.4px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .player-badge {
+      text-align: right;
+    }
+
+    .player-name {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .balance-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .history {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .history::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .pill.low { color: var(--red); }
+    .pill.mid { color: var(--accent); }
+    .pill.high { color: var(--green); }
+
+    .stage {
+      position: relative;
+      height: 250px;
+      background: linear-gradient(180deg, rgba(16, 21, 34, 0.92) 0%, rgba(8, 12, 22, 0.98) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#stars {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .rocket-wrap {
+      position: relative;
+      z-index: 2;
+      font-size: 54px;
+      transition: transform 0.12s ease-out;
+      filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.45));
+      margin-bottom: 6px;
+    }
+
+    .rocket-wrap.crashed {
+      transform: scale(1.25) rotate(20deg);
+      filter: drop-shadow(0 0 22px rgba(255, 61, 87, 0.8));
+    }
+
+    .multiplier {
+      position: relative;
+      z-index: 2;
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--text);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .multiplier.running { color: var(--accent); }
+    .multiplier.cashed { color: var(--green); }
+    .multiplier.crashed { color: var(--red); }
+
+    .status-text {
+      position: relative;
+      z-index: 2;
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bet-input-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .bet-input-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .currency {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-left: 6px;
+    }
+
+    .quick-bets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .qbtn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 0;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qbtn:active {
+      transform: scale(0.97);
+      border-color: var(--accent);
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-bet {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #05070d;
+    }
+
+    .btn-cashout {
+      background: linear-gradient(135deg, #00e676, #00b0ff);
+      color: #041008;
+    }
+
+    .btn-disabled {
+      background: var(--card-2);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">🎁 EPIC <span>GIFT</span></div>
+    <div class="player-badge">
+      <div class="player-name" id="playerName">Player</div>
+      <div class="balance-val" id="balanceDisplay">10.0000 TON</div>
+    </div>
+  </div>
+
+  <div class="history" id="historyBar"></div>
+
+  <div class="stage">
+    <canvas id="stars"></canvas>
+    <div class="rocket-wrap" id="rocket">🚀</div>
+    <div class="multiplier" id="multDisplay">1.00x</div>
+    <div class="status-text" id="statusText">Place your bet and launch!</div>
+  </div>
+
+  <div class="controls">
+    <div class="bet-row">
+      <div class="bet-input-box">
+        <input type="number" id="betInput" step="0.1" min="0.1" value="0.5" />
+        <span class="currency">TON</span>
+      </div>
+    </div>
+
+    <div class="quick-bets">
+      <button class="qbtn" onclick="setBet(0.1)">0.1</button>
+      <button class="qbtn" onclick="setBet(0.5)">0.5</button>
+      <button class="qbtn" onclick="setBet(1.0)">1.0</button>
+      <button class="qbtn" onclick="setBet(2.5)">2.5</button>
+    </div>
+
+    <button class="action-btn btn-bet" id="mainActionBtn" onclick="handleMainAction()">
+      🚀 LAUNCH ROCKET
+    </button>
+  </div>
+
+  <div class="footer-note">Epic Gift Crash • Fair & Fast TON Multiplier</div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (u) {
+        document.getElementById("playerName").textContent = u.first_name || "Player";
+      }
+    }
+
+    let balance = 10.0;
+    let activeBet = 0;
+    let multiplier = 1.0;
+    let crashPoint = 1.0;
+    let state = "IDLE"; // IDLE | RUNNING | CASHED | CRASHED
+    let loopTimer = null;
+    let history = [1.84, 3.20, 1.15, 5.40, 2.08];
+
+    const balanceDisplay = document.getElementById("balanceDisplay");
+    const betInput = document.getElementById("betInput");
+    const multDisplay = document.getElementById("multDisplay");
+    const rocketEl = document.getElementById("rocket");
+    const statusText = document.getElementById("statusText");
+    const mainActionBtn = document.getElementById("mainActionBtn");
+    const historyBar = document.getElementById("historyBar");
+
+    function renderBalance() {
+      balanceDisplay.textContent = `${balance.toFixed(4)} TON`;
+    }
+
+    function renderHistory() {
+      historyBar.innerHTML = history
+        .slice(0, 8)
+        .map((val) => {
+          const cls = val < 1.5 ? "low" : val < 3.0 ? "mid" : "high";
+          return `<div class="pill ${cls}">${val.toFixed(2)}x</div>`;
+        })
+        .join("");
+    }
+
+    function setBet(val) {
+      if (state === "RUNNING") return;
+      betInput.value = val.toFixed(1);
+    }
+
+    function generateCrashPoint() {
+      const r = Math.random();
+      if (r < 0.08) return 1.0;
+      const crash = (0.99 / (1 - r * 0.92));
+      return Math.min(Math.max(Number(crash.toFixed(2)), 1.05), 25.0);
+    }
+
+    function handleMainAction() {
+      if (state === "RUNNING") {
+        cashOut();
+        return;
+      }
+
+      const betAmount = parseFloat(betInput.value);
+      if (isNaN(betAmount) || betAmount <= 0) {
+        statusText.textContent = "Enter a valid TON bet amount.";
+        return;
+      }
+      if (betAmount > balance) {
+        statusText.textContent = "Insufficient TON balance.";
+        return;
+      }
+
+      balance = Number((balance - betAmount).toFixed(4));
+      renderBalance();
+
+      activeBet = betAmount;
+      multiplier = 1.0;
+      crashPoint = generateCrashPoint();
+      state = "RUNNING";
+
+      rocketEl.textContent = "🚀";
+      rocketEl.classList.remove("crashed");
+      rocketEl.style.transform = "translate(0px, 0px) rotate(0deg)";
+
+      multDisplay.className = "multiplier running";
+      multDisplay.textContent = "1.00x";
+      statusText.textContent = `Flying with ${activeBet.toFixed(2)} TON... Cash out anytime!`;
+
+      mainActionBtn.className = "action-btn btn-cashout";
+      mainActionBtn.textContent = `💰 CASH OUT (${(activeBet * multiplier).toFixed(4)} TON)`;
+
+      const startTime = performance.now();
+      clearInterval(loopTimer);
+      loopTimer = setInterval(() => {
+        const elapsed = (performance.now() - startTime) / 1000;
+        multiplier = Number((1 + Math.pow(elapsed * 0.55, 1.55)).toFixed(2));
+
+        const shiftX = Math.min(elapsed * 14, 48);
+        const shiftY = -Math.min(elapsed * 18, 42);
+        rocketEl.style.transform = `translate(${shiftX}px, ${shiftY}px) rotate(-12deg)`;
+
+        multDisplay.textContent = `${multiplier.toFixed(2)}x`;
+        mainActionBtn.textContent = `💰 CASH OUT (${(activeBet * multiplier).toFixed(4)} TON)`;
+
+        if (multiplier >= crashPoint) {
+          triggerCrash();
+        }
+      }, 60);
+    }
+
+    function cashOut() {
+      if (state !== "RUNNING") return;
+      clearInterval(loopTimer);
+      state = "CASHED";
+
+      const payout = Number((activeBet * multiplier).toFixed(4));
+      balance = Number((balance + payout).toFixed(4));
+      renderBalance();
+
+      multDisplay.className = "multiplier cashed";
+      statusText.textContent = `Cashed out at ${multiplier.toFixed(2)}x! Won +${payout.toFixed(4)} TON`;
+
+      if (tg) {
+        tg.sendData(JSON.stringify({
+          action: "cashout",
+          bet: activeBet,
+          multiplier: multiplier,
+          payout: payout
+        }));
+      }
+
+      setTimeout(resetRound, 1600);
+    }
+
+    function triggerCrash() {
+      clearInterval(loopTimer);
+      state = "CRASHED";
+
+      rocketEl.textContent = "💥";
+      rocketEl.classList.add("crashed");
+      multDisplay.className = "multiplier crashed";
+      multDisplay.textContent = `${crashPoint.toFixed(2)}x`;
+      statusText.textContent = `Crashed at ${crashPoint.toFixed(2)}x! Better luck next round.`;
+
+      history.unshift(crashPoint);
+      renderHistory();
+
+      if (tg) {
+        tg.sendData(JSON.stringify({
+          action: "crash",
+          bet: activeBet,
+          crash_at: crashPoint
+        }));
+      }
+
+      setTimeout(resetRound, 1800);
+    }
+
+    function resetRound() {
+      state = "IDLE";
+      activeBet = 0;
+      multiplier = 1.0;
+      rocketEl.textContent = "🚀";
+      rocketEl.classList.remove("crashed");
+      rocketEl.style.transform = "translate(0px, 0px) rotate(0deg)";
+      multDisplay.className = "multiplier";
+      multDisplay.textContent = "1.00x";
+      statusText.textContent = "Place your bet and launch!";
+      mainActionBtn.className = "action-btn btn-bet";
+      mainActionBtn.textContent = "🚀 LAUNCH ROCKET";
+    }
+
+    const canvas = document.getElementById("stars");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+
+    function initStars() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      stars = Array.from({ length: 35 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.5,
+        s: Math.random() * 0.8 + 0.2
+      }));
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      for (const st of stars) {
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+        st.x -= st.s;
+        if (st.x < 0) st.x = canvas.width;
+      }
+      requestAnimationFrame(drawStars);
+    }
+
+    initStars();
+    drawStars();
+    renderBalance();
+    renderHistory();
+  </script>
+</body>
+</html>
